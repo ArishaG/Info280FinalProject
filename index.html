@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A word-path puzzle inspired by Tema Okun’s essay White Supremacy Culture: Still Here.">
+<title>Still Here · Word Paths</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #faf8f4;
+  --white: #fff;
+  --ink: #20212a;
+  --muted: #565661;
+  --rule: #dfdce4;
+  --accent: #4d3675;
+  --theme: #eee8fa;
+  --selected: #bba9e5;
+  --found: #99d5e6;
+  --span: #f1c761;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.5 system-ui, sans-serif; }
+main { max-width: 880px; margin: auto; padding: 22px 24px 30px; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 13px; border-bottom: 1px solid var(--rule); }
+h1, h2, h3, p { margin: 0; }
+h1 { font: 700 clamp(2.2rem, 6vw, 3.4rem)/1 Georgia, serif; letter-spacing: -.055em; }
+h2 { font: 700 clamp(1.55rem, 4vw, 2.05rem)/1.15 Georgia, serif; margin-top: 3px; }
+.kicker { font-size: .75rem; letter-spacing: .105em; text-transform: uppercase; font-weight: 800; color: var(--accent); }
+.layout { display: grid; grid-template-columns: minmax(0, 448px) minmax(235px, 1fr); gap: 14px 27px; margin-top: 16px; align-items: start; }
+.side { display: contents; }
+.clue { grid-column: 1; grid-row: 1; padding: 11px 16px; border-radius: 10px; background: var(--theme); text-align: center; }
+.game { grid-column: 1; grid-row: 2; min-width: 0; }
+.below { grid-column: 2; grid-row: 1 / span 2; }
+.panel:not(.clue) { border-bottom: 1px solid var(--rule); padding: 14px 0; }
+.muted, .status { color: var(--muted); }
+.board { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); grid-template-rows: repeat(8, 1fr); aspect-ratio: 7 / 8; touch-action: none; user-select: none; background: var(--white); border-radius: 14px; isolation: isolate; box-shadow: inset 0 0 0 1px var(--rule); }
+.tracks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.tracks polyline { fill: none; stroke-width: 17; stroke-linecap: round; stroke-linejoin: round; }
+.tile { position: relative; z-index: 1; border: 0; background: transparent; color: var(--ink); display: grid; place-items: center; padding: 0; font: 760 clamp(1.12rem, 5vw, 1.52rem)/1 system-ui, sans-serif; touch-action: none; }
+.tile::before { content: ""; width: 75%; aspect-ratio: 1; position: absolute; border-radius: 11px; z-index: -1; }
+.tile.found::before { background: var(--found); }
+.tile.span::before { background: var(--span); }
+.tile.hinted::before { border: 2px dashed #674c9b; }
+.tile.current::before { background: var(--selected); }
+button, summary { cursor: pointer; }
+button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tile:focus-visible { outline-offset: -4px; border-radius: 12px; }
+.guess { display: block; min-height: 1.65em; margin: 0 0 8px; text-align: center; font-weight: 800; letter-spacing: .055em; overflow-wrap: anywhere; }
+.status { min-height: 1.6em; margin: 9px 0 7px; text-align: center; font-size: .92rem; }
+.controls { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.controls button, .reset { font: 750 .9rem system-ui, sans-serif; background: var(--white); color: var(--ink); border: 1px solid #b8adcb; border-radius: 999px; padding: 9px 14px; }
+.controls button:not(:disabled) { background: var(--accent); color: white; }
+button:disabled { cursor: default; color: var(--muted); }
+#progress, summary { font-weight: 750; }
+details p, #complete p { margin-top: 8px; }
+ul { list-style: none; margin: 8px 0 0; padding: 0; }
+li { padding: 9px 0; border-top: 1px solid var(--rule); }
+li strong { display: block; color: #225b6b; }
+li strong.span { color: #684b0e; }
+footer { margin-top: 20px; color: var(--muted); font-size: .8rem; }
+footer a { color: var(--accent); }
+#complete { margin-top: 14px; border: 1px solid var(--rule); background: var(--theme); padding: 12px; border-radius: 8px; }
+@media (max-width: 650px) {
+  main { max-width: 470px; padding: 14px 12px 24px; }
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 9px; margin-top: 12px; }
+  .below { grid-column: 1; grid-row: 3; }
+}
+</style>
+</head>
+<body><main>
+<header><div><div class="kicker">Word paths</div><h1>Still Here</h1></div><button class="reset" id="reset">Restart</button></header>
+<div class="layout">
+<section class="game" aria-label="Puzzle">
+<output id="guess" class="guess" aria-label="Current word">Drag to connect letters</output>
+<div class="board" id="board" role="group" aria-label="Seven-column, eight-row letter board">
+<svg class="tracks" id="tracks" viewBox="0 0 700 800" aria-hidden="true"></svg>
+</div>
+<p class="status" role="status" id="status">Release to check your word.</p>
+<div class="controls"><button id="hint" disabled>Hint · 0 / 3</button><span id="progress">0 / 6 found</span></div>
+</section>
+<aside class="side">
+<section class="panel clue"><div class="kicker">Theme clue</div><h2>Patterns of power</h2></section>
+<div class="below">
+<section class="panel"><details><summary>How to play</summary><p>Drag through touching letters in any direction, including diagonally. Release to check the word. The gold spangram connects opposite edges and names the more specific theme.</p><p>Every three distinct bonus words of four or more letters earn a hint that outlines the tiles of an unsolved answer.</p><p>With a keyboard, use the arrow keys to move, Space to select, Enter to check, Backspace to undo a letter, and Escape to clear.</p></details></section>
+<section class="panel"><h3>Words found</h3><p id="empty" class="muted">Each answer reveals a connection to the essay.</p><ul id="found"></ul><div id="complete" hidden><strong>Puzzle complete</strong><p>Reflection: Where have you seen one of these patterns in a group, and what could help the group respond differently?</p><p>Tema Okun, <cite>White Supremacy Culture: Still Here</cite> (2021).</p></div></section>
+</div>
+</aside></div>
+<footer>Bonus word list <a href="https://github.com/dolph/dictionary/blob/master/enable1.txt">ENABLE</a></footer>
+</main>
+<script>
+const letters = "FACYCULAEMERUTWREPFREHTSUERPIHTGRCEARENUITROFCCMOMMOYSIN";
+const answers = [{"word":"WHITESUPREMACYCULTURE","note":"Okun describes how shared beliefs, norms, and standards can reinforce racial hierarchy.","label":"White supremacy culture","path":[14,21,28,22,16,23,24,17,11,10,9,1,2,3,4,5,6,13,12,19,20]},{"word":"PERFECTIONISM","note":"When mistakes become judgments about people, groups lose opportunities to learn.","path":[27,34,26,18,25,33,41,40,48,55,54,53,47]},{"word":"URGENCY","note":"Pressure to act immediately can crowd out reflection and meaningful participation.","path":[39,32,31,37,38,46,52]},{"word":"FEAR","note":"Okun describes fear as a force that can divide people and preserve control.","path":[0,8,7,15]},{"word":"COMFORT","note":"Prioritizing the comfort of people with power can make it harder to discuss racism and address harm.","path":[45,51,50,44,43,36,30]},{"word":"HARM","note":"The essay connects these norms to systemic harm directed at Black, Indigenous, and other people of color.","path":[29,35,42,49]}];
+const bonusWords = new Set(["ACME","ACMES","AFAR","AFARS","AIRT","AIRTH","AIRTHS","AIRTS","AITS","AMEER","AMEERS","AMPERE","AMPS","AREA","ARECA","ARES","ARMER","ARMET","ARMETS","ARMOR","ARMY","ARSE","ARTS","AWEE","CAFE","CAME","CAMERA","CAMERAE","CAMES","CAMP","CAMPER","CAMPERS","CAMPS","CAMPUS","CECA","CEES","CENT","CENTRA","CENTS","CENTURION","CEPE","CEPES","CEPS","CERE","CERES","CEREUS","CERIA","CERIC","CERITE","CERITES","CERIUM","CERIUMS","CERMET","CERMETS","CERO","CERTES","CERUSE","CION","CIRE","CISCO","CITE","CITER","COMFORT","COMFORTS","COMFY","COOER","COOF","COYS","CREEP","CREEPER","CREEPS","CREESH","CREME","CREMES","CREPE","CREPES","CREPEY","CRETIC","CRETICS","CRIER","CRUET","CRUETS","CRUS","CRUSE","CRUSET","CRUSH","CRUSHER","CRUST","CULT","CULTURE","CUMIN","CUNT","CUNTS","CURE","CURER","CURET","CURF","CURIE","CURIO","CURITE","CURN","CURR","CURRY","CURT","CURTER","CUTE","CUTER","CYMA","CYMAE","CYME","CYMES","EARS","EARTH","EARTHEN","EARTHS","ECRU","ECRUS","EERY","EGER","EMCEE","EMCEES","EMEER","EMEERS","EMERY","EMES","EMEU","EMEUS","EMEUTE","EMPERY","ENGS","ENURE","EPEE","EPEES","EPERGNE","ERECT","ERECTER","ERECTION","ERGS","ERNE","ERST","ERUCT","ESTER","ETHER","ETHS","ETIC","FACE","FACER","FACERS","FAME","FAMES","FARE","FARES","FARM","FARMER","FART","FARTHER","FARTS","FEAR","FEARS","FEES","FEET","FEHS","FEME","FEMES","FERE","FERES","FERIA","FERN","FERRET","FERRIC","FERRITE","FERRUM","FERRUMS","FERRY","FETS","FETTER","FETTERS","FETUS","FEUS","FOETUS","FORA","FORE","FOREGUT","FOREGUTS","FORM","FORRIT","FORT","FORTE","FORTH","FORTS","FOYS","FREE","FREER","FREERS","FREES","FREEST","FRENUM","FRENUMS","FRERE","FRET","FRETS","FRETTER","FRETTERS","FRIAR","FRIT","FRITH","FRITHS","FRITS","FRITT","FRITTS","FROE","FROM","FUGS","FUGU","FURRY","FURY","FUSE","FUSEE","FUTURE","FYCE","GENRE","GENT","GENTS","GENU","GERAH","GERAHS","GETS","GETTER","GETTERS","GETUP","GETUPS","GRIM","GRIOT","GRIT","GRUE","GRUES","GRUM","GRUNT","GRUNTER","GRUNTS","GUEST","GUMS","GURNET","GURNETS","GURU","GURUS","GUSH","GUSHER","GUST","GUTS","GUTTER","GUTTERS","HAIR","HARE","HARM","HART","HARTS","HENT","HENTS","HERO","HETS","HIRE","HITHER","HITS","HITTER","ICIER","IMINO","IONIC","IONICS","IREFUL","ITEM","ITHER","LUCE","LUCRE","LURE","LURER","LUTE","MAAR","MAARS","MACE","MACER","MACERS","MEET","MEETS","MERCY","MERE","MERES","MEREST","MESH","METH","METHS","METRE","MICE","MIOTIC","MIOTICS","MIRE","MISCITE","MITE","MITER","MITERER","MOCS","MOFETTE","MOFETTES","MOIRE","MOOR","MOORHEN","MORA","MORE","MORT","MORTS","MOTE","MUCIN","MUGS","MURE","MURR","MURRE","NEGUS","NERTS","NETS","NETT","NETTER","NETTERS","NETTS","NIMS","NOIR","NOISY","NOMS","NOTE","NOTER","NOTICE","NOTICER","OCCUR","OMIT","ORRA","ORTS","OTIC","PECTIC","PEER","PEERS","PEERY","PEES","PEGS","PEREA","PEREION","PERFECT","PERFECTER","PERFECTION","PERFECTIONISM","PERFECTO","PERFUSE","PERI","PERM","PERRY","PERT","PERTER","PERUSE","PERUSER","PEST","PESTER","PETS","PETTER","PRECURE","PRECUT","PREE","PREES","PREFECT","PREFER","PREFERRER","PREMEET","PREP","PREPS","PRERIOT","PREY","PUGS","PURE","PURER","PURGE","PURGER","PURI","PURR","PUSH","PUSHER","PUTREFY","PUTS","PUTT","PUTTEE","PUTTER","PUTTERS","PUTTI","PUTTS","RARE","RAREFY","REAM","REAMER","RECITE","RECITER","RECRUIT","RECRUITER","RECS","RECTI","RECTO","RECUR","RECUT","REEF","REEFER","REES","REEST","REFACE","REFECT","REFECTION","REFER","REFERRER","REFORM","REFRY","REFUGE","REFUSE","REFUSER","REFUTE","REFUTER","REGENCY","REGENT","REGENTS","REGNUM","REGS","REMEET","REMEETS","REMET","RENT","RENTS","REPEG","REPEGS","REPS","REPUGN","REPUTE","RERUN","RESH","RESPECT","RESPECTER","REST","RESTER","RESTROOM","RESURGE","RESURGENT","RESURRECT","RESURRECTION","RETIA","RETIRE","RETIRER","RETS","RETURN","RETUSE","REUSE","REUTTER","REUTTERS","RICE","RICER","RICIN","RIMS","RIOT","RIOTER","RITE","RITES","ROAR","ROOF","ROOFER","ROOM","RUCTION","RUEFUL","RUER","RUERS","RUES","RUGS","RUMS","RUNE","RUNG","RUNGS","RUNT","RUNTS","RUPEE","RUPEES","RUSE","RUSH","RUSHER","RUST","RUTH","RUTHS","RUTS","SCENT","SCENTS","SCIMITER","SCION","SCUM","SEEM","SEEMER","SEEP","SEER","SEME","SEMPRE","SERA","SERE","SETT","SETTER","SHARE","SHENT","SHIRE","SHIRR","SHIRT","SHIT","SHRI","SMIT","SMITE","SMITER","SMOTE","SMUG","SPEC","SPECIE","SPECTER","SPEER","SPERM","SPREE","SPRUCE","SPRUCY","SPRUE","SPRY","SPUE","SPUR","SPURGE","SPURN","SPURNER","SPURRER","SPUTTER","STEEP","STEEPER","STEER","STEM","STEP","STERE","STIR","STRAFE","STRAIT","STRAITER","STRAW","STREAM","STREAMER","STREAMY","STREP","STREW","STRIA","STUPE","SUER","SUET","SUPE","SUPER","SUPERCUTE","SUPERHIT","SUPREMACY","SUPREME","SUPREMER","SURE","SURER","SURGE","SURGER","SURIMI","SUTRA","SUTTEE","SYCE","SYCOMORE","TEEM","TEEMER","TEEMERS","TEGS","TEMP","TEMPER","TEMPERER","TEMPS","TENREC","TENURE","TERAI","TERCE","TERCET","TERM","TERMER","TERRA","TERRET","TERRIT","TERRY","TEST","TESTER","THARM","THEGN","THEN","THIR","THRAW","THREE","THREEP","THREEPS","THREES","THRESH","THRESHER","THREW","THRO","THROE","TICS","TIER","TIERCE","TIRE","TIRO","TOMS","TONIC","TONICS","TRAIT","TRAITS","TREE","TREES","TREF","TRITE","TRITER","TRUCE","TRUE","TRUER","TUGS","TUPS","TURF","TURGENCY","TURN","TURNER","TURPETH","TURPETHS","TURPS","TURRET","TUSH","TWAE","TWEE","UNCI","UNCO","UNCOY","UNFETTER","UNFETTERS","UNGUES","UPSET","UPSETTER","UPSTIR","UPSTREAM","URGE","URGENCY","URGENT","URGER","URIC","URUS","USER","USHER","UTERI","UTTER","UTTERS","WAFER","WAFERS","WARE","WARES","WARM","WARMER","WARMEST","WARS","WART","WARTS","WEAR","WEARS","WEEP","WEEPER","WEEPS","WEER","WEES","WEEST","WEET","WEETS","WERE","WERT","WHIR","WHIRR","WHIT","WHITE","WHITER","WHITES","WHITEST","WHITHER","WHITS","WHITTER","WREST","WRESTER"]);
+const board = document.getElementById('board');
+const tracks = document.getElementById('tracks');
+const status = document.getElementById('status');
+const guess = document.getElementById('guess');
+const hintButton = document.getElementById('hint');
+const foundList = document.getElementById('found');
+const found = new Map();
+const used = new Set();
+const bonuses = new Set();
+let selection = [];
+const hintedAnswers = new Set();
+let credits = 0;
+let gesture = null;
+
+const column = i => i % 7;
+const row = i => Math.floor(i / 7);
+const adjacent = (a, b) => a !== b && Math.abs(column(a) - column(b)) <= 1 && Math.abs(row(a) - row(b)) <= 1;
+
+const tiles = [...letters].map((letter, i) => {
+  const tile = document.createElement('button');
+  tile.type = 'button';
+  tile.className = 'tile';
+  tile.dataset.index = i;
+  tile.textContent = letter;
+  tile.tabIndex = i === 0 ? 0 : -1;
+  tile.addEventListener('click', event => {
+    if (event.detail === 0) select(i);
+  });
+  tile.addEventListener('focus', () => {
+    const previous = tiles.find(item => item.tabIndex === 0);
+    if (previous) previous.tabIndex = -1;
+    tile.tabIndex = 0;
+  });
+  board.append(tile);
+  return tile;
+});
+
+function draw(path, color) {
+  if (path.length < 2) return;
+  const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+  line.setAttribute('points', path.map(i => [100 * column(i) + 50, 100 * row(i) + 50].join(',')).join(' '));
+  line.setAttribute('stroke', color);
+  tracks.append(line);
+}
+
+function render() {
+  const solvedTiles = new Map();
+  tracks.replaceChildren();
+  for (const [answer, path] of found) {
+    const spanning = answer === answers[0];
+    draw(path, spanning ? '#f1c761' : '#99d5e6');
+    for (const i of path) solvedTiles.set(i, spanning ? 'span' : 'found');
+  }
+  draw(selection, '#bba9e5');
+  const hintedTiles = new Set([...hintedAnswers].flatMap(answer => answer.path));
+  tiles.forEach((tile, i) => {
+    const solved = solvedTiles.get(i);
+    const active = selection.includes(i);
+    const hinted = hintedTiles.has(i);
+    tile.className = ['tile', solved, active && 'current', hinted && 'hinted'].filter(Boolean).join(' ');
+    tile.setAttribute('aria-pressed', active);
+    tile.setAttribute('aria-label', letters[i] + ', row ' + (row(i) + 1) + ', column ' + (column(i) + 1) +
+      (solved ? ', solved' : hinted ? ', hinted' : ''));
+  });
+  guess.textContent = selection.map(i => letters[i]).join('') ||
+    (found.size === answers.length ? 'Puzzle complete' : 'Drag to connect letters');
+  document.getElementById('progress').textContent = found.size + ' / ' + answers.length + ' found';
+  document.getElementById('empty').hidden = found.size > 0;
+  document.getElementById('complete').hidden = found.size !== answers.length;
+  hintButton.disabled = credits < 3 || !nextHint();
+  const earned = Math.floor(credits / 3);
+  hintButton.textContent = earned ? 'Hint · ' + earned + ' ready' : 'Hint · ' + credits + ' / 3';
+}
+
+function nextHint() {
+  return [...answers.slice(1), answers[0]].find(answer => !found.has(answer) && !hintedAnswers.has(answer));
+}
+
+function select(i) {
+  if (used.has(i)) return false;
+  if (selection.length > 1 && selection.at(-2) === i) selection.pop();
+  else if (!selection.length || (adjacent(selection.at(-1), i) && !selection.includes(i))) selection.push(i);
+  else return false;
+  render();
+  return true;
+}
+
+function checkWord() {
+  if (selection.length < 4) {
+    if (selection.length) status.textContent = 'Connect at least four letters.';
+    selection = [];
+    render();
+    return;
+  }
+  const word = selection.map(i => letters[i]).join('');
+  const answer = answers.find(item => item.word === word);
+  if (answer && selection.every(i => answer.path.includes(i))) {
+    found.set(answer, selection);
+    selection.forEach(i => used.add(i));
+    hintedAnswers.delete(answer);
+    const item = document.createElement('li');
+    const title = document.createElement('strong');
+    title.textContent = (answer.label || word) + (answer === answers[0] ? ' · Spangram' : '');
+    if (answer === answers[0]) title.className = 'span';
+    item.append(title, document.createTextNode(answer.note));
+    foundList.append(item);
+    status.textContent = found.size === answers.length ? 'You found all six answers!' : (answer.label || word) + ' found!';
+  } else if (answer) status.textContent = 'You spelled a theme word. Try connecting a different set of tiles.';
+  else if (bonuses.has(word)) status.textContent = 'You already found that bonus word.';
+  else if (bonusWords.has(word)) {
+    bonuses.add(word);
+    credits++;
+    status.textContent = word + ' counts as a bonus word.';
+  } else status.textContent = word + ' is outside this puzzle’s word list.';
+  selection = [];
+  render();
+}
+
+function clear() {
+  selection = [];
+  status.textContent = 'Selection cleared.';
+  render();
+}
+
+function tileAt(event) {
+  const tile = document.elementFromPoint(event.clientX, event.clientY)?.closest('.tile');
+  return tile && board.contains(tile) ? Number(tile.dataset.index) : null;
+}
+
+board.addEventListener('pointerdown', event => {
+  if (gesture || !event.isPrimary || event.button !== 0) return;
+  const index = tileAt(event);
+  if (index === null || used.has(index)) return;
+  event.preventDefault();
+  gesture = { id: event.pointerId };
+  board.setPointerCapture(event.pointerId);
+  selection = [];
+  select(index);
+});
+board.addEventListener('pointermove', event => {
+  if (gesture?.id !== event.pointerId) return;
+  const samples = event.getCoalescedEvents?.() || [];
+  for (const sample of [...samples, event]) {
+    const index = tileAt(sample);
+    if (index !== null) select(index);
+  }
+});
+board.addEventListener('pointerup', event => {
+  if (gesture?.id !== event.pointerId) return;
+  const index = tileAt(event);
+  if (index !== null) select(index);
+  gesture = null;
+  checkWord();
+});
+function cancelDrag(event) {
+  if (gesture?.id !== event.pointerId) return;
+  gesture = null;
+  clear();
+}
+board.addEventListener('pointercancel', cancelDrag);
+board.addEventListener('lostpointercapture', cancelDrag);
+board.addEventListener('keydown', event => {
+  const i = Number(event.target.dataset.index);
+  if (!Number.isInteger(i)) return;
+  const offset = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[event.key];
+  if (offset) {
+    event.preventDefault();
+    const next = i + offset;
+    if (tiles[next] && (Math.abs(offset) === 7 || row(i) === row(next))) tiles[next].focus();
+  } else if (['Enter', 'Escape', 'Backspace'].includes(event.key)) {
+    event.preventDefault();
+    if (event.key === 'Enter') checkWord();
+    if (event.key === 'Escape') clear();
+    if (event.key === 'Backspace') {
+      selection.pop();
+      render();
+    }
+  }
+});
+hintButton.addEventListener('click', () => {
+  if (hintButton.disabled) return;
+  credits -= 3;
+  hintedAnswers.add(nextHint());
+  selection = [];
+  status.textContent = 'A hint outlined the squares of an unsolved answer.';
+  render();
+});
+document.getElementById('reset').addEventListener('click', () => {
+  found.clear();
+  used.clear();
+  bonuses.clear();
+  selection = [];
+  hintedAnswers.clear();
+  credits = 0;
+  foundList.replaceChildren();
+  status.textContent = 'Puzzle restarted.';
+  render();
+});
+render();
+</script>
+</body></html>
