@@ -118,6 +118,10 @@ h1 {
 .notes li:nth-child(4n + 3) { --paper: #ccedbe; --back: #8fbe87; --tilt: -4deg; --shift: -6px; --tape: #eedaf4dd; }
 .notes li:nth-child(4n + 4) { --paper: #cfd8ff; --back: #9d9bce; --tilt: 7deg; --shift: 21px; --tape: #fff1d1dd; --tape-tilt: 9deg; }
 
+.notes li.wide { grid-column: 1 / -1; margin-top: clamp(6px, 2.4vw, 30px); --paper: #fff3df; --back: #c9a66b; --tilt: -1.2deg; --shift: 8px; --tape: #d6c6ecdd; }
+.notes li.wide .note { min-height: 0; padding-block: 22px; text-align: center; align-items: center; }
+.notes li.wide .note p { max-width: 42ch; }
+
 .note {
   position: relative;
   display: flex;
@@ -153,6 +157,7 @@ footer { margin-top: 15px; color: #524253; text-align: center; font-size: .88rem
   .notes { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 590px; margin-inline: auto; gap: 21px; }
   .notes li:nth-child(n) { --shift: 0px; }
   .notes li:nth-child(even) { --shift: 10px; }
+  .notes li.wide { --shift: 6px; }
 }
 
 @media (max-width: 420px) {

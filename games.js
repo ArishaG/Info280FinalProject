@@ -26,5 +26,13 @@ const games = [
     description: 'Put student activism tactics and steps in the right order, from asking politely to taking action together.',
     path: 'games/escalate/index.html',
     initials: '↑ ↓'
+  },
+  {
+    title: 'Final Round',
+    category: 'Finale',
+    description: 'Use the keyword each game unlocks to complete the idea that ties them all together.',
+    path: 'games/final-round/index.html',
+    initials: '★',
+    wide: true
   }
 ];
