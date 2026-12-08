@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cooldown Groups · INFO 280</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf7f1,#14161f);--ink:light-dark(#1b1d2a,#f1ede6);--soft:light-dark(#6b6a72,#a9a7b2);--tile:light-dark(#ece6dc,#262a38);--tileh:light-dark(#e2dace,#2f3446);--line:light-dark(#d9d1c4,#383d50);--g0:#a8dcf2;--g1:#b7e4c0;--g2:#ffc9a3;--g3:#d4c2ff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:600 15px Inter,system-ui,sans-serif;color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--g3);outline-offset:2px}
+button:disabled{opacity:.35;cursor:default}
+.wrap{max-width:640px;margin:0 auto;padding:clamp(20px,4vw,44px) 16px 48px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px}
+h1{font:700 clamp(32px,6vw,44px)/1.05 Outfit,sans-serif;letter-spacing:-.02em;margin:0}
+.sub{color:var(--soft);margin:6px 0 0}
+.board{display:grid;gap:8px}
+.solved{border-radius:12px;padding:14px 12px;text-align:center;color:#1b1d2a;animation:pop .35s ease-out}
+.solved b{display:block;font:700 15px/1.2 Outfit,sans-serif}
+.solved span{display:block;font-size:14px;margin-top:3px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tile{font-size:clamp(13px,2.9vw,15px);line-height:1.2;min-height:clamp(84px,14vw,96px);padding:8px 6px;border:0;border-radius:12px;background:var(--tile);hyphens:auto;overflow-wrap:anywhere;transition:background .15s,transform .1s}
+.tile:hover{background:var(--tileh)}
+.tile:active{transform:scale(.96)}
+.tile[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.hop{animation:hop .3s ease-out}
+.shake{animation:shake .4s}
+.status{display:flex;align-items:center;justify-content:center;gap:10px;margin:18px 0 6px;color:var(--soft);font-size:15px}
+.dots{display:flex;gap:6px}
+.dots i{width:13px;height:13px;border-radius:50%;background:var(--ink)}
+.dots i.used{background:var(--line)}
+.msg{text-align:center;font-weight:600;min-height:24px;margin:4px 0 12px}
+.ctrl{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.ctrl button{height:46px;padding:0 20px;border-radius:999px;border:1.5px solid var(--ink);background:none}
+footer{margin-top:28px;text-align:center;color:var(--soft);font-size:14px}
+footer a{color:inherit;text-underline-offset:3px}
+.ctrl .go{background:var(--ink);color:var(--bg)}
+[hidden]{display:none!important}
+@keyframes hop{45%{transform:translateY(-14px)}}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+@keyframes pop{from{transform:scale(.97);opacity:.4}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Cooldown Groups</h1>
+      <p class="sub">Find four groups of four conflict ideas.</p>
+    </div>
+  </header>
+  <main class="board" aria-live="polite">
+    <div id="solved" class="board"></div>
+    <div id="grid" class="grid"></div>
+  </main>
+  <div class="status"><span>Mistakes left</span><div class="dots" id="dots"><i></i><i></i><i></i><i></i></div></div>
+  <p class="msg" id="msg"></p>
+  <div class="ctrl">
+    <button id="shuffle" type="button">Shuffle</button>
+    <button id="clear" type="button">Deselect all</button>
+    <button id="submit" class="go" type="button">Submit</button>
+    <button id="again" class="go" type="button" hidden>Play again</button>
+  </div>
+  <footer><a href="../../index.html">Back to the wall</a></footer>
+</div>
+
+<script>
+{
+// Four groups, easiest to trickiest. Each: [name, ...four tiles]. From INFO 280 class notes.
+const GROUPS=[
+  ["Feelings that show up in conflict","Anger","Fear","Hurt","Frustration"],
+  ["Tools to set a team up","Group contract","Internal deadline","Capacity under 60%","Clear task owners"],
+  ["Beliefs about conflict","Conflict is normal","Conflict is necessary","It's not violence","Suppressing it leads to violence"],
+  ["Ways people suppress conflict","Saying \"fine\"","Making excuses","Staying passive","Talking about them, not to them"]
+];
+const COLORS=["--g0","--g1","--g2","--g3"];
+const $=id=>document.getElementById(id);
+const el=(tag,props,kids=[])=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const G=$("grid"),S=$("solved"),M=$("msg"),dots=[...$("dots").children];
+let st;
+const lookup=new Map(GROUPS.flatMap((g,i)=>g.slice(1).map(w=>[w,i])));
+
+const fresh=()=>({order:shuffle(GROUPS.flatMap(g=>g.slice(1))),sel:[],solved:[],left:4,tried:[],done:false,msg:""});
+
+function load(s){
+  st=s;
+  render();
+}
+
+// Full redraw: only after a solve, a reset or a puzzle change.
+function render(){
+  S.replaceChildren(...st.solved.map(i=>{
+    const [name,...words]=GROUPS[i];
+    return el("div",{className:"solved",style:`background:var(${COLORS[i]})`},[el("b",{textContent:name}),el("span",{textContent:words.join(", ")})] );
+  }));
+  G.replaceChildren(...st.order.filter(w=>!st.solved.includes(lookup.get(w))).map(w=>{
+    const b=el("button",{type:"button",className:"tile",textContent:w});
+    b.dataset.w=w;b.setAttribute("aria-pressed",st.sel.includes(w));
+    return b;
+  }));
+  update();
+}
+
+// Light refresh: counters, message and buttons.
+function update(){
+  dots.forEach((d,i)=>d.classList.toggle("used",i>=st.left));
+  M.textContent=st.msg;
+  $("submit").disabled=st.sel.length!==4;
+  $("clear").disabled=!st.sel.length;
+  for(const id of ["submit","clear","shuffle"])$(id).hidden=st.done;
+  $("again").hidden=!st.done;
+}
+
+const calm=!!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+let busy=false;
+
+// Selected tiles hop one after another, then the guess resolves.
+function submit(){
+  if(busy||st.sel.length!==4||st.done)return;
+  const key=[...st.sel].sort().join("|");
+  if(st.tried.includes(key)){st.msg="Already guessed that one.";return update()}
+  st.tried.push(key);
+  busy=true;$("submit").disabled=true;
+  const picked=[...G.querySelectorAll("[aria-pressed=true]")];
+  if(calm)return resolve(picked);
+  picked.forEach((t,i)=>setTimeout(()=>{t.classList.remove("hop");void t.offsetWidth;t.classList.add("hop")},i*110));
+  setTimeout(()=>resolve(picked),picked.length*110+320);
+}
+
+function resolve(picked){
+  busy=false;
+  const counts=[0,0,0,0];
+  for(const w of st.sel)counts[lookup.get(w)]++;
+  const best=Math.max(...counts);
+  if(best===4){
+    st.solved.push(counts.indexOf(4));st.sel=[];
+    st.done=st.solved.length===4;
+    st.msg=st.done?(st.left===4?"Perfect. No mistakes.":"Solved. Nice work talking it out."):"";
+    return render();
+  }
+  st.left--;
+  if(!st.left){
+    st.done=true;st.sel=[];st.msg="Out of mistakes. Here's how it breaks down.";
+    for(let i=0;i<4;i++)if(!st.solved.includes(i))st.solved.push(i);
+    return render();
+  }
+  st.msg=best===3?"One away...":"Not quite.";
+  update();
+  for(const t of picked){t.classList.remove("hop","shake");void t.offsetWidth;t.classList.add("shake")}
+}
+
+G.addEventListener("click",e=>{
+  const t=e.target.closest(".tile");
+  if(!t||st.done||busy)return;
+  const w=t.dataset.w,i=st.sel.indexOf(w);
+  if(i>=0)st.sel.splice(i,1);else if(st.sel.length<4)st.sel.push(w);else return;
+  t.setAttribute("aria-pressed",i<0);
+  st.msg="";update();
+});
+$("submit").addEventListener("click",submit);
+$("clear").addEventListener("click",()=>{if(busy)return;st.sel=[];st.msg="";for(const t of G.querySelectorAll("[aria-pressed=true]"))t.setAttribute("aria-pressed",false);update()});
+$("shuffle").addEventListener("click",()=>{if(busy)return;st.order=shuffle(st.order);render()});
+$("again").addEventListener("click",()=>load(fresh()));
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.target.closest("button"))submit()});
+
+load(fresh());
+}
+</script>
+</body>
+</html>

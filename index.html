@@ -3,52 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore the games made for the INFO 280 final project.">
-  <title>Game Room · INFO 280</title>
+  <meta name="description" content="Wall of Wellness: games about conflict and care, made for the INFO 280 final project.">
+  <title>Wall of Wellness · INFO 280</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="home.css">
   <script defer src="games.js"></script>
   <script defer src="home.js"></script>
 </head>
 <body>
-  <header class="masthead">
-    <div class="wrap masthead-inner">
-      <a class="brand" href="index.html">Game Room</a>
-      <nav aria-label="Homepage"><a href="#all-games">All games</a></nav>
+  <main class="frame">
+    <div class="board">
+      <header class="banner">
+        <span class="tack tack-left" aria-hidden="true"></span>
+        <span class="tack tack-right" aria-hidden="true"></span>
+        <h1>Wall of Wellness</h1>
+        <p>Pick a note to play.</p>
+      </header>
+      <ul id="notes" class="notes" aria-label="Games"></ul>
+      <noscript><p class="noscript"><a href="games/cooldown-groups/index.html">Play Cooldown Groups</a></p></noscript>
     </div>
-  </header>
-  <main class="wrap">
-    <section class="featured" aria-labelledby="featured-title">
-      <div class="feature-copy">
-        <p class="eyebrow">Featured game</p>
-        <h1 id="featured-title">Still Here</h1>
-        <p id="featured-description">Connect neighboring letters to uncover the ideas behind a shared theme.</p>
-        <a id="featured-link" class="play" href="games/still-here/index.html">Play Still Here</a>
-      </div>
-      <div class="feature-art" aria-hidden="true">
-        <div class="letter-mark">
-          <span>P</span><span>L</span><span>A</span><span>Y</span>
-          <span>P</span><span>A</span><span>T</span><span>H</span>
-        </div>
-      </div>
-    </section>
-    <section id="all-games" class="collection" aria-labelledby="collection-title">
-      <h2 id="collection-title">All games</h2>
-      <ul id="game-list" class="cards"></ul>
-      <noscript><p><a href="games/still-here/index.html">Play Still Here</a></p></noscript>
-    </section>
   </main>
-  <footer class="wrap">INFO 280 Final Project – Arisha Gupta, Ben Chua, Shaezel Khan, Katelyn Phung</footer>
-  <template id="game-card">
-    <li>
-      <a class="card">
-        <span class="card-art" aria-hidden="true"></span>
-        <div class="card-copy">
-          <p class="eyebrow category"></p>
-          <h3></h3>
-          <p class="description"></p>
-        </div>
-      </a>
-    </li>
-  </template>
+  <footer>INFO 280 Final Project · Arisha Gupta, Ben Chua, Shaezel Khan, Katelyn Phung</footer>
 </body>
 </html>

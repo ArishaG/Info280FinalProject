@@ -1,22 +1,29 @@
-const featured = games.find(game => game.featured) || games[0];
+// Pins up to four games from games.js as sticky notes. Empty spots show "Coming soon".
+const SLOTS = 4;
+const list = document.querySelector('#notes');
 
-if (featured) {
-  document.querySelector('#featured-title').textContent = featured.title;
-  document.querySelector('#featured-description').textContent = featured.description;
-  const featuredLink = document.querySelector('#featured-link');
-  featuredLink.href = featured.path;
-  featuredLink.textContent = 'Play ' + featured.title;
-}
+const make = (tag, className, text) => {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+  return node;
+};
 
-const cardTemplate = document.querySelector('#game-card');
-const gameList = document.querySelector('#game-list');
+for (let i = 0; i < SLOTS; i++) {
+  const game = games[i];
+  const item = document.createElement('li');
+  const note = make(game ? 'a' : 'div', game ? 'note' : 'note empty');
+  note.append(make('span', 'tack'));
 
-for (const game of games) {
-  const card = cardTemplate.content.cloneNode(true);
-  card.querySelector('a').href = game.path;
-  card.querySelector('.card-art').textContent = game.initials;
-  card.querySelector('.category').textContent = game.category;
-  card.querySelector('h3').textContent = game.title;
-  card.querySelector('.description').textContent = game.description;
-  gameList.append(card);
+  if (game) {
+    note.href = game.path;
+    note.append(make('h2', '', game.title), make('p', '', game.description), make('span', 'go', 'Play →'));
+  } else {
+    note.setAttribute('aria-label', 'Coming soon');
+    note.append(make('h2', '', 'Coming soon'), make('p', '', 'A new game gets pinned here.'));
+  }
+
+  note.querySelector('.tack').setAttribute('aria-hidden', 'true');
+  item.append(note);
+  list.append(item);
 }
