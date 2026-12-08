@@ -139,35 +139,35 @@ const puzzles = [
   },
   {
     kicker: 'Case study',
-    title: 'The autograder nobody can hear',
-    prompt: 'Students who use screen readers can’t read the feedback from your intro course’s autograder. Order this campaign the way Ko’s guide would.',
-    top: 'First', bottom: 'Last',
+    title: 'The groupmate who disappeared',
+    prompt: 'One person in your project group hasn’t done any of their part, and the deadline is coming up. Rank these responses from best idea to worst.',
+    top: 'Best idea', bottom: 'Worst idea',
     cards: [
-      { text: 'Ask classmates who use screen readers what goes wrong for them', note: 'Listen first. The people affected know the problem best.' },
-      { text: 'Start a group chat with students who want the autograder fixed', note: 'Build community so the effort doesn’t rest on one person.' },
-      { text: 'Write a list of fixes the whole group agrees on', note: 'Organize. A shared proposal is harder to dismiss than one person’s complaint.' },
-      { text: 'Find out who controls the autograder: the instructor, a coordinator or a committee', note: 'Identify power, so the request goes to someone who can act on it.' },
-      { text: 'Email that person the proposal and ask for a meeting', note: 'Start the escalation ladder at its lowest rung, a polite and well-prepared ask.' }
+      { text: 'Talk to them directly and ask what’s going on', note: 'Start with the person. They might be dealing with something you don’t know about, and a direct, polite ask is the lowest-risk way to fix things.' },
+      { text: 'Talk it over as a group and agree that someone needs to reach out to them', note: 'Getting the group on the same page means nobody handles it alone. It works best when it leads straight to that conversation.' },
+      { text: 'Go to the teacher about it', note: 'Bringing in the person with power is a fair next step, but it works better after the group has tried talking to them first.' },
+      { text: 'Quietly do their share yourself and say nothing', note: 'It feels easier, but the work lands on you, the problem never gets named, and it will probably happen again.' }
     ],
-    reflect: 'If the email gets no answer, what would be a reasonable next step?'
+    reflect: 'What would you actually say in that first message to your groupmate?'
   },
   {
     kicker: 'Case study',
-    title: 'Grading overload',
-    prompt: 'TAs in a large course are asked to grade far more than their paid hours cover. Order their options from least to most risky, using Ko’s ranking.',
-    top: 'Least risky', bottom: 'Most risky',
+    title: 'The professor nobody likes',
+    prompt: 'A professor brushes off students’ questions and the whole class is frustrated. Rank these responses from best idea to worst.',
+    top: 'Best idea', bottom: 'Worst idea',
     cards: [
-      { text: 'Meet with the faculty lead and ask for a cap on grading hours', note: 'Asking comes first. It’s low risk and gives the person in charge a chance to fix things.' },
-      { text: 'Describe the situation in a student newspaper article', note: 'Going public adds pressure while keeping personal risk fairly low.' },
-      { text: 'Stop grading as a group until hours are fixed', note: 'Ko calls this a teaching boycott. TAs risk their pay or their positions.' },
-      { text: 'Hold a rally outside the department chair’s office', note: 'Public protest sits at the top of this ladder. Ko notes that more people taking part means less risk for each one.' }
+      { text: 'Give the professor specific, respectful feedback in office hours or the midterm survey', note: 'A polite, specific ask is the first rung of Ko’s ladder. Saying what would help is more useful than saying you’re unhappy.' },
+      { text: 'Collect examples from classmates and bring them as a group to the department advisor or program director', note: 'A group with concrete examples is harder to dismiss, and it goes to someone with power over the course.' },
+      { text: 'Go straight to the dean with a complaint', note: 'It might get attention, but skipping the people closer to the problem often gets you sent back down the chain.' },
+      { text: 'Ignore it and just get through the quarter', note: 'You keep up with the class, but nothing changes for you or for the students who take the course next.' },
+      { text: 'Stop going to lectures', note: 'Skipping on your own mostly hurts your learning and your grade. Ko describes walkouts as a tactic that works when a group coordinates around a clear demand.' }
     ],
-    reflect: 'Ko observes that the burden of change often falls on the people already most affected. How could allies share it?'
+    reflect: 'What makes feedback to a professor easy to act on instead of easy to ignore?'
   }
 ];
 
 const MAX_TRIES = 4;
-const STORE = 'escalate-progress-v1';
+const STORE = 'escalate-progress-v2';
 const list = document.getElementById('cards');
 const status = document.getElementById('status');
 const submit = document.getElementById('submit');
