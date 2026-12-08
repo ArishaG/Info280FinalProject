@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="An ordering puzzle about student activism, based on Amy J. Ko’s guide to student activism in computing education.">
 <title>Escalate · Order Puzzle</title>
+<link rel="stylesheet" href="../shared/site.css">
+<script defer src="../shared/site.js"></script>
 <style>
 :root {
   color-scheme: light;
@@ -78,6 +80,7 @@ footer a { color: var(--accent); }
 </style>
 </head>
 <body><main>
+<nav class="gr-nav"><a href="../../index.html">← All games</a></nav>
 <header><div><div class="kicker">Order puzzle</div><h1>Escalate</h1></div><button class="pill" id="reset">Restart</button></header>
 <div class="layout">
 <section aria-label="Puzzle">
@@ -102,10 +105,9 @@ footer a { color: var(--accent); }
     <p>When the puzzle ends, each card shows why it belongs where it does.</p>
   </details></section>
   <section class="panel"><h3>Your tries</h3><p id="no-history" class="muted">Your results will appear here.</p><div id="history" aria-label="Results of each try"></div></section>
-  <section class="panel"><p class="muted">Based on Amy J. Ko, <a href="https://medium.com/bits-and-behavior/a-student-guide-to-computing-education-activism-e816fdbba501"><cite>A guide to student activism in computing education</cite></a> (2022).</p></section>
 </aside>
 </div>
-<footer><a href="../../index.html">All games</a></footer>
+<p class="gr-source">Based on Amy J. Ko, <a href="https://medium.com/bits-and-behavior/a-student-guide-to-computing-education-activism-e816fdbba501"><cite>A guide to student activism in computing education</cite></a> (2022).</p>
 </main>
 <script>
 // Cards are listed in the correct order. Each puzzle shuffles them at the start.
@@ -356,6 +358,7 @@ function check() {
   } else {
     status.textContent = right + ' of ' + marks.length + ' in the right spot.';
   }
+  if (s.done) window.GameRoom?.complete('escalate');
   save();
   render();
 }

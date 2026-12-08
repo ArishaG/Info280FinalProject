@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="A word-path puzzle inspired by Tema Okun’s essay White Supremacy Culture: Still Here.">
 <title>Still Here · Word Paths</title>
+<link rel="stylesheet" href="../shared/site.css">
+<script defer src="../shared/site.js"></script>
 <style>
 :root {
   color-scheme: light;
@@ -69,6 +71,7 @@ footer a { color: var(--accent); }
 </style>
 </head>
 <body><main>
+<nav class="gr-nav"><a href="../../index.html">← All games</a></nav>
 <header><div><div class="kicker">Word paths</div><h1>Still Here</h1></div><button class="reset" id="reset">Restart</button></header>
 <div class="layout">
 <section class="game" aria-label="Puzzle">
@@ -77,16 +80,16 @@ footer a { color: var(--accent); }
 <svg class="tracks" id="tracks" viewBox="0 0 700 800" aria-hidden="true"></svg>
 </div>
 <p class="status" role="status" id="status">Release to check your word.</p>
-<div class="controls"><button id="hint" disabled>Hint · 0 / 3</button><span id="progress">0 / 6 found</span></div>
+<div class="controls"><button id="hint">Use a hint</button><span id="progress">0 / 6 found</span></div>
 </section>
 <aside class="side">
 <section class="panel clue"><div class="kicker">Theme clue</div><h2>Patterns of power</h2></section>
 <div class="below">
-<section class="panel"><details><summary>How to play</summary><p>Drag through touching letters in any direction, including diagonally. Release to check the word. The gold spangram connects opposite edges and names the more specific theme.</p><p>Every three distinct bonus words of four or more letters earn a hint that outlines the tiles of an unsolved answer.</p><p>With a keyboard, use the arrow keys to move, Space to select, Enter to check, Backspace to undo a letter, and Escape to clear.</p></details></section>
+<section class="panel"><details><summary>How to play</summary><p>Drag through touching letters in any direction, including diagonally. Release to check the word. The gold spangram connects opposite edges and names the more specific theme.</p><p>You start with one free hint. After that, every three bonus words (other real words of four or more letters) earn another. A hint outlines the tiles of an unsolved answer.</p><p>With a keyboard, use the arrow keys to move, Space to select, Enter to check, Backspace to undo a letter, and Escape to clear.</p></details></section>
 <section class="panel"><h3>Words found</h3><p id="empty" class="muted">Each answer reveals a connection to the essay.</p><ul id="found"></ul><div id="complete" hidden><strong>Puzzle complete</strong><p>Reflection: Where have you seen one of these patterns in a group, and what could help the group respond differently?</p><p>Tema Okun, <cite>White Supremacy Culture: Still Here</cite> (2021).</p></div></section>
 </div>
 </aside></div>
-<footer><a href="../../index.html">All games</a> · Bonus word list <a href="https://github.com/dolph/dictionary/blob/master/enable1.txt">ENABLE</a></footer>
+<p class="gr-source">Based on Tema Okun, <cite>White Supremacy Culture: Still Here</cite> (2021). Bonus word list: <a href="https://github.com/dolph/dictionary/blob/master/enable1.txt">ENABLE</a>.</p>
 </main>
 <script>
 const letters = "FACYCULAEMERUTWREPFREHTSUERPIHTGRCEARENUITROFCCMOMMOYSIN";
@@ -103,7 +106,7 @@ const used = new Set();
 const bonuses = new Set();
 let selection = [];
 const hintedAnswers = new Set();
-let credits = 0;
+let credits = 3; // the first hint is free
 let gesture = null;
 
 const column = i => i % 7;
@@ -163,7 +166,10 @@ function render() {
   document.getElementById('complete').hidden = found.size !== answers.length;
   hintButton.disabled = credits < 3 || !nextHint();
   const earned = Math.floor(credits / 3);
-  hintButton.textContent = earned ? 'Hint · ' + earned + ' ready' : 'Hint · ' + credits + ' / 3';
+  const needed = 3 - credits % 3;
+  hintButton.textContent = !nextHint() ? 'No hints needed'
+    : earned ? 'Use a hint' + (earned > 1 ? ' · ' + earned + ' ready' : '')
+    : 'Hint in ' + needed + ' more word' + (needed === 1 ? '' : 's');
 }
 
 function nextHint() {
@@ -198,6 +204,7 @@ function checkWord() {
     if (answer === answers[0]) title.className = 'span';
     item.append(title, document.createTextNode(answer.note));
     foundList.append(item);
+    if (found.size === answers.length) window.GameRoom?.complete('still-here');
     status.textContent = found.size === answers.length ? 'You found all six answers!' : (answer.label || word) + ' found!';
   } else if (answer) status.textContent = 'You spelled a theme word. Try connecting a different set of tiles.';
   else if (bonuses.has(word)) status.textContent = 'You already found that bonus word.';
@@ -216,9 +223,18 @@ function clear() {
   render();
 }
 
-function tileAt(event) {
+// While dragging, a tile only counts when the finger is near its center.
+// Otherwise a diagonal swipe clips the corner of a side tile and picks it up by mistake.
+function tileAt(event, strict) {
   const tile = document.elementFromPoint(event.clientX, event.clientY)?.closest('.tile');
-  return tile && board.contains(tile) ? Number(tile.dataset.index) : null;
+  if (!tile || !board.contains(tile)) return null;
+  if (strict) {
+    const box = tile.getBoundingClientRect();
+    const dx = event.clientX - (box.left + box.width / 2);
+    const dy = event.clientY - (box.top + box.height / 2);
+    if (Math.hypot(dx, dy) > box.width * 0.36) return null;
+  }
+  return Number(tile.dataset.index);
 }
 
 board.addEventListener('pointerdown', event => {
@@ -235,13 +251,13 @@ board.addEventListener('pointermove', event => {
   if (gesture?.id !== event.pointerId) return;
   const samples = event.getCoalescedEvents?.() || [];
   for (const sample of [...samples, event]) {
-    const index = tileAt(sample);
+    const index = tileAt(sample, true);
     if (index !== null) select(index);
   }
 });
 board.addEventListener('pointerup', event => {
   if (gesture?.id !== event.pointerId) return;
-  const index = tileAt(event);
+  const index = tileAt(event, true);
   if (index !== null) select(index);
   gesture = null;
   checkWord();
@@ -285,7 +301,7 @@ document.getElementById('reset').addEventListener('click', () => {
   bonuses.clear();
   selection = [];
   hintedAnswers.clear();
-  credits = 0;
+  credits = 3;
   foundList.replaceChildren();
   status.textContent = 'Puzzle restarted.';
   render();

@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Safe Space Mini</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="../shared/site.css">
+<script defer src="../shared/site.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=Karla:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday game, warm and calm, a classroom puzzle you can finish in a few minutes
@@ -24,6 +26,7 @@ h1,h2,.btn,.num,.letter,.clue-bar{font-family:"Libre Franklin",system-ui,sans-se
 </style>
 </head>
 <body>
+<nav class="gr-nav" style="max-width:1240px;margin:0 auto;padding:18px max(5vw,16px) 0"><a href="../../index.html">← All games</a></nav>
 
 <style>
 .top{padding:22px max(5vw,16px) 14px;border-bottom:2px solid var(--rule);display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;max-width:1240px;margin:0 auto}
@@ -118,7 +121,6 @@ h1,h2,.btn,.num,.letter,.clue-bar{font-family:"Libre Franklin",system-ui,sans-se
     <div class="paused" id="paused"><div><h2>Paused</h2><button class="btn solid" type="button" id="resumeBtn">Resume</button></div></div>
     <input id="kb" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Type letters">
     <p class="hint">Click a square to start. Click it again, or press space, to switch between across and down. Tab jumps to the next clue.</p>
-    <p class="hint"><a href="../../index.html" style="color:inherit">Back to the wall</a></p>
   </section>
   <section aria-label="Clues">
     <div class="clues">
@@ -128,6 +130,7 @@ h1,h2,.btn,.num,.letter,.clue-bar{font-family:"Libre Franklin",system-ui,sans-se
     <div class="about"><b>What is psychological safety?</b> Harvard professor Amy Edmondson defines it as a shared belief that a team is safe for interpersonal risk-taking: people can ask questions, admit mistakes and offer ideas without fear of being embarrassed or punished. Every answer in this puzzle is a piece of it. Finish the grid to unlock the definitions.</div>
   </section>
 </main>
+<p class="gr-source" style="margin:0 auto;padding:0 16px 32px;max-width:720px">Based on Amy C. Edmondson, <cite>Psychological Safety and Learning Behavior in Work Teams</cite> (1999), and INFO 280 class material.</p>
 
 <style>
 .modal{position:fixed;inset:0;background:#0009;display:none;place-items:center;padding:16px;z-index:10}
@@ -252,7 +255,7 @@ document.getElementById("resumeBtn").onclick=()=>setPause(false);
 function checkDone(){
   const keys=Object.keys(sqs);
   if(!keys.every(k=>{const[r,c]=k.split(",");return S.g[r][c];}))return;
-  if(keys.every(k=>{const[r,c]=k.split(",");return S.g[r][c]==sol[r][c];})){S.done=true;stopTimer();board.classList.add("done");setTimeout(openModal,550);}
+  if(keys.every(k=>{const[r,c]=k.split(",");return S.g[r][c]==sol[r][c];})){S.done=true;stopTimer();board.classList.add("done");window.GameRoom?.complete("safe-space-mini");setTimeout(openModal,550);}
   else{document.getElementById("barText").textContent="So close! A few squares aren't right yet. Try Check puzzle.";}
 }
 function openModal(){

@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="The final round of the INFO 280 Game Room: use the keyword from each game to complete one big idea.">
+<title>Final Round · Game Room</title>
+<link rel="stylesheet" href="../shared/site.css">
+<script src="../shared/site.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #faf8f4;
+  --white: #fff;
+  --ink: #20212a;
+  --muted: #565661;
+  --rule: #dfdce4;
+  --accent: #4d3675;
+  --theme: #eee8fa;
+  --gold: #f1c761;
+  --correct: #a9d9a4;
+  --wrong: #f6dc96;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.5 system-ui, sans-serif; }
+main { max-width: 720px; margin: auto; padding: 22px 24px 34px; }
+header { padding-bottom: 13px; border-bottom: 1px solid var(--rule); }
+h1, h2, h3, p { margin: 0; }
+h1 { font: 700 clamp(2.2rem, 6vw, 3.4rem)/1 Georgia, serif; letter-spacing: -.055em; }
+h2 { font: 700 1.35rem/1.2 Georgia, serif; }
+.kicker { font-size: .75rem; letter-spacing: .105em; text-transform: uppercase; font-weight: 800; color: var(--accent); }
+.intro { margin-top: 14px; color: var(--muted); }
+section { margin-top: 22px; }
+.bank { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
+.chip { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; border: 1.5px solid #b8adcb; border-radius: 12px; background: var(--white); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.chip b { font-size: 1.02rem; letter-spacing: .07em; }
+.chip small { color: var(--muted); font-size: .78rem; }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.chip[aria-pressed="true"] small { color: #e4dcf5; }
+.chip.placed { opacity: .45; }
+.chip.locked { cursor: default; border-style: dashed; background: transparent; }
+.chip.locked b { color: var(--muted); }
+.chip a { color: var(--accent); font-size: .8rem; font-weight: 700; }
+.skip { margin-top: 10px; padding: 0; border: 0; background: none; color: var(--accent); font: 650 .88rem system-ui, sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.sentence { margin-top: 10px; padding: 18px 18px 20px; border-radius: 14px; background: var(--theme); font: 1.2rem/2.3 Georgia, serif; }
+.blank { display: inline-block; min-width: 8.2em; margin: 0 2px; padding: 0 10px; border: 0; border-bottom: 2.5px solid var(--accent); border-radius: 8px 8px 0 0; background: var(--white); color: var(--ink); font: 800 .9rem/2 system-ui, sans-serif; letter-spacing: .07em; vertical-align: baseline; cursor: pointer; }
+.blank:empty::before { content: "tap to fill"; color: #a59bb8; font-weight: 600; letter-spacing: 0; }
+.blank.correct { background: var(--correct); border-color: #4f8f48; }
+.blank.wrong { background: var(--wrong); border-color: #b8902c; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.status { min-height: 1.6em; margin: 12px 0 8px; text-align: center; font-size: .92rem; color: var(--muted); }
+.controls { display: flex; justify-content: center; gap: 10px; }
+.pill { font: 750 .9rem system-ui, sans-serif; background: var(--white); color: var(--ink); border: 1px solid #b8adcb; border-radius: 999px; padding: 9px 16px; cursor: pointer; }
+.pill.primary:not(:disabled) { background: var(--accent); color: #fff; border-color: var(--accent); }
+.pill:disabled { cursor: default; color: var(--muted); }
+#closing { margin-top: 18px; border: 1px solid var(--rule); background: var(--white); border-radius: 12px; padding: 16px 18px; }
+#closing ul { list-style: none; margin: 10px 0 0; padding: 0; }
+#closing li { padding: 9px 0; border-top: 1px solid var(--rule); }
+#closing li strong { display: block; color: var(--accent); letter-spacing: .05em; }
+#closing li a { color: var(--accent); font-weight: 650; }
+#closing .reflect { margin-top: 12px; font-style: italic; }
+@media (max-width: 560px) {
+  main { padding: 14px 12px 26px; }
+  .sentence { font-size: 1.05rem; padding: 14px; }
+  .blank { min-width: 7em; }
+}
+</style>
+</head>
+<body><main>
+<nav class="gr-nav"><a href="../../index.html">← All games</a></nav>
+<header><div class="kicker">Bringing it together</div><h1>Final Round</h1></header>
+<p class="intro">Every game you finish unlocks one keyword. Put each keyword where it belongs to complete the idea that connects all four games.</p>
+
+<section aria-labelledby="bank-title">
+  <h2 id="bank-title">Your keywords</h2>
+  <div class="bank" id="bank"></div>
+  <button class="skip" id="skip" type="button" hidden>Show all keywords without finishing the games</button>
+</section>
+
+<section aria-labelledby="sentence-title">
+  <h2 id="sentence-title">The big idea</h2>
+  <p class="sentence" id="sentence">
+    A team where everyone can do their best work needs
+    <button class="blank" type="button" data-answer="AWARENESS" aria-label="Blank 1"></button>
+    of the unspoken patterns that decide who holds power, enough
+    <button class="blank" type="button" data-answer="TRUST" aria-label="Blank 2"></button>
+    that anyone can speak up, the skills to work through
+    <button class="blank" type="button" data-answer="CONFLICT" aria-label="Blank 3"></button>
+    instead of burying it, and
+    <button class="blank" type="button" data-answer="ADVOCACY" aria-label="Blank 4"></button>
+    when something needs to change.
+  </p>
+  <p class="status" id="status" role="status">Tap a keyword, then tap a blank.</p>
+  <div class="controls">
+    <button class="pill" id="clear" type="button">Clear</button>
+    <button class="pill primary" id="check" type="button" disabled>Check</button>
+  </div>
+</section>
+
+<div id="closing" hidden>
+  <div class="kicker">Complete</div>
+  <h2>Four games, one idea</h2>
+  <ul>
+    <li><strong>AWARENESS · <a href="../still-here/index.html">Still Here</a></strong>Naming the patterns, like urgency and perfectionism, that quietly shape how groups work and who gets heard.</li>
+    <li><strong>TRUST · <a href="../safe-space-mini/index.html">Safe Space Mini</a></strong>Building a team where people can ask questions, admit mistakes and share ideas without fear.</li>
+    <li><strong>CONFLICT · <a href="../cooldown-groups/index.html">Cooldown Groups</a></strong>Treating disagreement as normal and working through it instead of suppressing it.</li>
+    <li><strong>ADVOCACY · <a href="../escalate/index.html">Escalate</a></strong>Knowing how to push for change, starting with a direct ask and escalating together only when needed.</li>
+  </ul>
+  <p class="reflect">Reflect: Think of a group you are in right now. Which of these four is strongest, and which one needs the most work?</p>
+</div>
+
+<p class="gr-source">Draws on Tema Okun (2021), Amy C. Edmondson (1999), Amy J. Ko (2022) and INFO 280 class material.</p>
+</main>
+<script>
+const keywords = Object.entries(GameRoom.KEYWORDS);
+const bank = document.getElementById('bank');
+const blanks = [...document.querySelectorAll('.blank')];
+const status = document.getElementById('status');
+const checkButton = document.getElementById('check');
+let showAll = false;
+let picked = null;
+let solved = false;
+
+function unlocked(id) {
+  return showAll || GameRoom.finished()[id];
+}
+
+function renderBank() {
+  const placed = new Set(blanks.map(b => b.textContent).filter(Boolean));
+  bank.replaceChildren(...keywords.map(([id, { word, game }]) => {
+    const chip = document.createElement(unlocked(id) ? 'button' : 'div');
+    chip.className = 'chip';
+    const title = document.createElement('b');
+    const sub = document.createElement('small');
+    if (unlocked(id)) {
+      chip.type = 'button';
+      chip.setAttribute('aria-pressed', picked === word);
+      if (placed.has(word)) chip.classList.add('placed');
+      title.textContent = word;
+      sub.textContent = 'from ' + game;
+      chip.addEventListener('click', () => pick(word));
+      chip.append(title, sub);
+    } else {
+      chip.classList.add('locked');
+      title.textContent = '🔒 Locked';
+      const link = document.createElement('a');
+      link.href = '../' + id + '/index.html';
+      link.textContent = 'Finish ' + game;
+      chip.append(title, link);
+    }
+    return chip;
+  }));
+  const allOpen = keywords.every(([id]) => unlocked(id));
+  document.getElementById('skip').hidden = allOpen;
+  checkButton.disabled = solved || blanks.some(b => !b.textContent);
+}
+
+function pick(word) {
+  if (solved) return;
+  picked = picked === word ? null : word;
+  status.textContent = picked ? 'Now tap the blank where ' + picked + ' belongs.' : 'Tap a keyword, then tap a blank.';
+  renderBank();
+}
+
+blanks.forEach((blank, i) => blank.addEventListener('click', () => {
+  if (solved) return;
+  blank.classList.remove('correct', 'wrong');
+  if (picked) {
+    blanks.forEach(other => { if (other.textContent === picked) { other.textContent = ''; other.classList.remove('correct', 'wrong'); } });
+    blank.textContent = picked;
+    blank.setAttribute('aria-label', 'Blank ' + (i + 1) + ': ' + picked);
+    picked = null;
+    status.textContent = blanks.every(b => b.textContent) ? 'All blanks filled. Press Check.' : 'Placed. Pick the next keyword.';
+  } else if (blank.textContent) {
+    status.textContent = blank.textContent + ' removed.';
+    blank.textContent = '';
+    blank.setAttribute('aria-label', 'Blank ' + (i + 1));
+  } else {
+    status.textContent = 'Pick a keyword first.';
+  }
+  renderBank();
+}));
+
+checkButton.addEventListener('click', () => {
+  let right = 0;
+  for (const blank of blanks) {
+    const ok = blank.textContent === blank.dataset.answer;
+    blank.classList.toggle('correct', ok);
+    blank.classList.toggle('wrong', !ok);
+    if (ok) right++;
+  }
+  if (right === blanks.length) {
+    solved = true;
+    status.textContent = 'That’s the big idea!';
+    document.getElementById('closing').hidden = false;
+  } else {
+    status.textContent = right + ' of ' + blanks.length + ' in the right place. Tap a yellow blank to clear it.';
+  }
+  renderBank();
+});
+
+document.getElementById('clear').addEventListener('click', () => {
+  solved = false;
+  picked = null;
+  blanks.forEach((b, i) => { b.textContent = ''; b.classList.remove('correct', 'wrong'); b.setAttribute('aria-label', 'Blank ' + (i + 1)); });
+  document.getElementById('closing').hidden = true;
+  status.textContent = 'Cleared. Tap a keyword, then tap a blank.';
+  renderBank();
+});
+
+document.getElementById('skip').addEventListener('click', () => {
+  showAll = true;
+  status.textContent = 'All keywords shown.';
+  renderBank();
+});
+
+renderBank();
+</script>
+</body></html>
