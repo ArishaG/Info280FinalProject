@@ -19,5 +19,12 @@ const games = [
     description: 'A mini crossword on what makes a team safe to speak up in.',
     path: 'games/safe-space-mini/index.html',
     initials: 'S S'
+  },
+  {
+    title: 'Escalate',
+    category: 'Order puzzle',
+    description: 'Put student activism tactics and steps in the right order, from asking politely to taking action together.',
+    path: 'games/escalate/index.html',
+    initials: '↑ ↓'
   }
 ];
