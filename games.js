@@ -12,5 +12,12 @@ const games = [
     description: 'Sort sixteen conflict ideas from class into four groups of four.',
     path: 'games/cooldown-groups/index.html',
     initials: 'C G'
+  },
+  {
+    title: 'Safe Space Mini',
+    category: 'Crossword',
+    description: 'A mini crossword on what makes a team safe to speak up in.',
+    path: 'games/safe-space-mini/index.html',
+    initials: 'S S'
   }
 ];
