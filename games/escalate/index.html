@@ -4,17 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="An ordering puzzle about student activism, based on Amy J. Ko’s guide to student activism in computing education.">
-<title>Escalate · Order Puzzle</title>
+<title>Escalate · INFO 280</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/site.css">
+<script>
+window.GR_HOWTO = {
+  id: 'escalate',
+  demo: 'order',
+  lede: 'Put the cards in the right order.',
+  steps: [
+    'Drag the cards, or use the arrows, then tap Submit.',
+    'Green cards are in the right spot. A yellow card shows which way it needs to move.',
+    'You get four tries per puzzle. There are four puzzles.'
+  ]
+};
+</script>
 <script defer src="../shared/site.js"></script>
 <style>
 :root {
   color-scheme: light;
-  --paper: #faf8f4;
+  --paper: #fff;
   --white: #fff;
-  --ink: #20212a;
-  --muted: #565661;
-  --rule: #dfdce4;
+  --ink: #121212;
+  --muted: #5f5f5f;
+  --rule: #dcdcdc;
   --accent: #4d3675;
   --theme: #eee8fa;
   --correct: #a9d9a4;
@@ -22,19 +35,18 @@
   --lift: #bba9e5;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.5 system-ui, sans-serif; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.5 "Libre Franklin", system-ui, sans-serif; }
 main { max-width: 880px; margin: auto; padding: 22px 24px 30px; }
-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 13px; border-bottom: 1px solid var(--rule); }
+header { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; padding-bottom: 13px; border-bottom: 1px solid var(--rule); }
 h1, h2, h3, p { margin: 0; }
-h1 { font: 700 clamp(2.2rem, 6vw, 3.4rem)/1 Georgia, serif; letter-spacing: -.055em; }
-h2 { font: 700 clamp(1.4rem, 4vw, 1.9rem)/1.15 Georgia, serif; margin-top: 3px; }
-.kicker { font-size: .75rem; letter-spacing: .105em; text-transform: uppercase; font-weight: 800; color: var(--accent); }
+h2 { font: 800 clamp(1.25rem, 4vw, 1.5rem)/1.15 "Libre Franklin", sans-serif; margin-top: 2px; }
+.label { font-size: .85rem; font-weight: 600; color: var(--muted); }
 .layout { display: grid; grid-template-columns: minmax(0, 470px) minmax(235px, 1fr); gap: 14px 27px; margin-top: 16px; align-items: start; }
 .clue { padding: 13px 16px; border-radius: 10px; background: var(--theme); }
 .clue p { margin-top: 5px; }
 .picker { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
 .picker span { font-weight: 750; font-size: .92rem; }
-.end { display: block; margin: 12px 0 6px; font-size: .75rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.end { display: block; margin: 12px 0 6px; font-size: .85rem; font-weight: 700; color: var(--muted); }
 .end.bottom { margin: 6px 0 0; }
 ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .card { position: relative; display: grid; grid-template-columns: 26px 1fr auto auto; align-items: center; gap: 8px; padding: 10px 8px 10px 12px; background: var(--white); border: 1px solid var(--rule); border-radius: 12px; touch-action: none; user-select: none; cursor: grab; }
@@ -42,21 +54,21 @@ ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .card.wrong { background: var(--wrong); border-color: #d5b04c; }
 .card.dragging { z-index: 2; cursor: grabbing; box-shadow: 0 8px 18px rgb(32 33 42 / .18); border-color: var(--lift); }
 .card.locked { cursor: default; }
-.num { font: 700 1.1rem/1 Georgia, serif; color: var(--accent); text-align: center; }
+.num { font: 800 1.05rem/1 "Libre Franklin", sans-serif; color: var(--muted); text-align: center; }
 .text { font-weight: 600; line-height: 1.35; }
 .mark { min-width: 1.7em; text-align: center; font-weight: 800; font-size: 1.05rem; }
 .moves { display: flex; flex-direction: column; gap: 3px; }
-.moves button { width: 30px; height: 24px; padding: 0; border: 1px solid #b8adcb; border-radius: 7px; background: var(--white); color: var(--ink); font: 700 .8rem system-ui, sans-serif; }
+.moves button { width: 34px; height: 26px; padding: 0; border: 1px solid var(--rule); border-radius: 7px; background: var(--white); color: var(--ink); font: 700 .8rem "Libre Franklin", sans-serif; }
 .moves button:disabled { opacity: .35; }
 button, summary { cursor: pointer; }
 button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .status { min-height: 1.6em; margin: 10px 0 8px; text-align: center; font-size: .92rem; color: var(--muted); }
 .controls { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.pill { font: 750 .9rem system-ui, sans-serif; background: var(--white); color: var(--ink); border: 1px solid #b8adcb; border-radius: 999px; padding: 9px 14px; }
-.pill.primary:not(:disabled) { background: var(--accent); color: white; border-color: var(--accent); }
+.pill { font: 700 .9rem "Libre Franklin", system-ui, sans-serif; background: var(--white); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 999px; padding: 9px 16px; }
+.pill.primary:not(:disabled) { background: var(--ink); color: #fff; border-color: var(--ink); }
 .pill:disabled { cursor: default; color: var(--muted); }
 .tries { display: flex; gap: 6px; align-items: center; font-weight: 750; font-size: .9rem; }
-.dot { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
+.dot { width: 12px; height: 12px; border-radius: 50%; background: var(--ink); }
 .dot.spent { background: var(--rule); }
 .panel { border-bottom: 1px solid var(--rule); padding: 14px 0; }
 .panel:first-child { padding-top: 0; }
@@ -66,12 +78,10 @@ details p { margin-top: 8px; }
 #result { margin-top: 14px; border: 1px solid var(--rule); background: var(--theme); padding: 12px 14px; border-radius: 8px; }
 #result ol { gap: 0; margin-top: 8px; counter-reset: step; }
 #result li { padding: 8px 0; border-top: 1px solid #d4cbe6; counter-increment: step; }
-#result li strong { display: block; color: var(--accent); }
+#result li strong { display: block; }
 #result li strong::before { content: counter(step) ". "; }
 #result .reflect { margin-top: 10px; font-style: italic; }
 #result .share { margin-top: 10px; }
-footer { margin-top: 20px; color: var(--muted); font-size: .8rem; }
-footer a { color: var(--accent); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 650px) {
   main { max-width: 500px; padding: 14px 12px 24px; }
@@ -80,8 +90,8 @@ footer a { color: var(--accent); }
 </style>
 </head>
 <body><main>
-<nav class="gr-nav"><a href="../../index.html">← All games</a></nav>
-<header><div><div class="kicker">Order puzzle</div><h1>Escalate</h1></div><button class="pill" id="reset">Restart</button></header>
+<div class="gr-bar"><a class="gr-back" href="../../index.html">← All games</a></div>
+<header><div><h1 class="gr-title">Escalate</h1><p class="gr-sub">Put each set of steps in order.</p></div><button class="pill" id="reset">Restart</button></header>
 <div class="layout">
 <section aria-label="Puzzle">
   <div class="picker">
@@ -89,7 +99,7 @@ footer a { color: var(--accent); }
     <span id="counter">Puzzle 1 of 4</span>
     <button class="pill" id="next" aria-label="Next puzzle">→</button>
   </div>
-  <div class="clue"><div class="kicker" id="kicker">Theme</div><h2 id="title"></h2><p id="prompt"></p></div>
+  <div class="clue"><div class="label" id="kicker">Theme</div><h2 id="title"></h2><p id="prompt"></p></div>
   <span class="end" id="top-label"></span>
   <ol id="cards" aria-describedby="drag-help"></ol>
   <span class="end bottom" id="bottom-label"></span>
@@ -99,15 +109,10 @@ footer a { color: var(--accent); }
   <div id="result" hidden></div>
 </section>
 <aside>
-  <section class="panel"><details open><summary>How to play</summary>
-    <p>Drag the cards, or use the arrows, to put them in order. Then press <strong>Submit</strong>.</p>
-    <p>Green cards are in the right spot. A yellow card shows ↑ or ↓ to say which way it needs to move. You have four tries.</p>
-    <p>When the puzzle ends, each card shows why it belongs where it does.</p>
-  </details></section>
-  <section class="panel"><h3>Your tries</h3><p id="no-history" class="muted">Your results will appear here.</p><div id="history" aria-label="Results of each try"></div></section>
+  <section class="panel"><h3>Your tries</h3><p id="no-history" class="muted">None yet.</p><div id="history" aria-label="Results of each try"></div></section>
 </aside>
 </div>
-<p class="gr-source">Based on Amy J. Ko, <a href="https://medium.com/bits-and-behavior/a-student-guide-to-computing-education-activism-e816fdbba501"><cite>A guide to student activism in computing education</cite></a> (2022).</p>
+<p class="gr-source">Source: Amy J. Ko, <a href="https://medium.com/bits-and-behavior/a-student-guide-to-computing-education-activism-e816fdbba501"><cite>A guide to student activism in computing education</cite></a> (2022).</p>
 </main>
 <script>
 // Cards are listed in the correct order. Each puzzle shuffles them at the start.
@@ -299,7 +304,7 @@ function renderResult(p, s) {
   }
   const reflect = document.createElement('p');
   reflect.className = 'reflect';
-  reflect.textContent = 'Reflect: ' + p.reflect;
+  reflect.textContent = p.reflect;
   const share = document.createElement('button');
   share.className = 'pill share';
   share.type = 'button';
@@ -422,7 +427,7 @@ document.getElementById('next').addEventListener('click', () => go(1));
 document.getElementById('reset').addEventListener('click', () => {
   states[current] = fresh(current);
   save();
-  status.textContent = 'Puzzle restarted.';
+  status.textContent = '';
   render();
 });
 

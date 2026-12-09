@@ -4,17 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="The final round of the INFO 280 Game Room: use the keyword from each game to complete one big idea.">
-<title>Final Round · Game Room</title>
+<title>Final Round · INFO 280</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/site.css">
+<script>
+window.GR_HOWTO = {
+  id: 'final-round',
+  demo: 'fill',
+  lede: 'Use your keywords to finish one big idea.',
+  steps: [
+    'Each game you finish unlocks one keyword.',
+    'Tap a keyword, then tap the blank where it belongs.',
+    'Fill all four blanks and tap Check.'
+  ]
+};
+</script>
 <script src="../shared/site.js"></script>
 <style>
 :root {
   color-scheme: light;
-  --paper: #faf8f4;
+  --paper: #fff;
   --white: #fff;
-  --ink: #20212a;
-  --muted: #565661;
-  --rule: #dfdce4;
+  --ink: #121212;
+  --muted: #5f5f5f;
+  --rule: #dcdcdc;
   --accent: #4d3675;
   --theme: #eee8fa;
   --gold: #f1c761;
@@ -22,43 +35,40 @@
   --wrong: #f6dc96;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.5 system-ui, sans-serif; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.5 "Libre Franklin", system-ui, sans-serif; }
 main { max-width: 720px; margin: auto; padding: 22px 24px 34px; }
 header { padding-bottom: 13px; border-bottom: 1px solid var(--rule); }
 h1, h2, h3, p { margin: 0; }
-h1 { font: 700 clamp(2.2rem, 6vw, 3.4rem)/1 Georgia, serif; letter-spacing: -.055em; }
-h2 { font: 700 1.35rem/1.2 Georgia, serif; }
-.kicker { font-size: .75rem; letter-spacing: .105em; text-transform: uppercase; font-weight: 800; color: var(--accent); }
-.intro { margin-top: 14px; color: var(--muted); }
+h2 { font: 800 1.2rem/1.2 "Libre Franklin", sans-serif; }
 section { margin-top: 22px; }
 .bank { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
-.chip { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; border: 1.5px solid #b8adcb; border-radius: 12px; background: var(--white); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.chip { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; border: 1.5px solid var(--rule); border-radius: 12px; background: var(--white); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
 .chip b { font-size: 1.02rem; letter-spacing: .07em; }
 .chip small { color: var(--muted); font-size: .78rem; }
-.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-.chip[aria-pressed="true"] small { color: #e4dcf5; }
+.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.chip[aria-pressed="true"] small { color: #d9d9d9; }
 .chip.placed { opacity: .45; }
 .chip.locked { cursor: default; border-style: dashed; background: transparent; }
 .chip.locked b { color: var(--muted); }
-.chip a { color: var(--accent); font-size: .8rem; font-weight: 700; }
-.skip { margin-top: 10px; padding: 0; border: 0; background: none; color: var(--accent); font: 650 .88rem system-ui, sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.sentence { margin-top: 10px; padding: 18px 18px 20px; border-radius: 14px; background: var(--theme); font: 1.2rem/2.3 Georgia, serif; }
-.blank { display: inline-block; min-width: 8.2em; margin: 0 2px; padding: 0 10px; border: 0; border-bottom: 2.5px solid var(--accent); border-radius: 8px 8px 0 0; background: var(--white); color: var(--ink); font: 800 .9rem/2 system-ui, sans-serif; letter-spacing: .07em; vertical-align: baseline; cursor: pointer; }
+.chip a { color: var(--ink); font-size: .8rem; font-weight: 700; }
+.skip { margin-top: 10px; padding: 0; border: 0; background: none; color: var(--ink); font: 600 .88rem "Libre Franklin", sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.sentence { margin-top: 10px; padding: 18px 18px 20px; border-radius: 14px; background: var(--theme); font: 1.15rem/2.3 "Libre Franklin", sans-serif; }
+.blank { display: inline-block; min-width: 8.2em; margin: 0 2px; padding: 0 10px; border: 0; border-bottom: 2.5px solid var(--ink); border-radius: 8px 8px 0 0; background: var(--white); color: var(--ink); font: 800 .9rem/2 "Libre Franklin", sans-serif; letter-spacing: .07em; vertical-align: baseline; cursor: pointer; }
 .blank:empty::before { content: "tap to fill"; color: #a59bb8; font-weight: 600; letter-spacing: 0; }
 .blank.correct { background: var(--correct); border-color: #4f8f48; }
 .blank.wrong { background: var(--wrong); border-color: #b8902c; }
 button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .status { min-height: 1.6em; margin: 12px 0 8px; text-align: center; font-size: .92rem; color: var(--muted); }
 .controls { display: flex; justify-content: center; gap: 10px; }
-.pill { font: 750 .9rem system-ui, sans-serif; background: var(--white); color: var(--ink); border: 1px solid #b8adcb; border-radius: 999px; padding: 9px 16px; cursor: pointer; }
-.pill.primary:not(:disabled) { background: var(--accent); color: #fff; border-color: var(--accent); }
+.pill { font: 700 .9rem "Libre Franklin", system-ui, sans-serif; background: var(--white); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 999px; padding: 9px 16px; cursor: pointer; }
+.pill.primary:not(:disabled) { background: var(--ink); color: #fff; border-color: var(--ink); }
 .pill:disabled { cursor: default; color: var(--muted); }
 #closing { margin-top: 18px; border: 1px solid var(--rule); background: var(--white); border-radius: 12px; padding: 16px 18px; }
 #closing ul { list-style: none; margin: 10px 0 0; padding: 0; }
 #closing li { padding: 9px 0; border-top: 1px solid var(--rule); }
-#closing li strong { display: block; color: var(--accent); letter-spacing: .05em; }
-#closing li a { color: var(--accent); font-weight: 650; }
-#closing .reflect { margin-top: 12px; font-style: italic; }
+#closing li strong { display: block; letter-spacing: .04em; }
+#closing li a { color: var(--ink); font-weight: 600; }
+#closing .reflect { margin-top: 12px; }
 @media (max-width: 560px) {
   main { padding: 14px 12px 26px; }
   .sentence { font-size: 1.05rem; padding: 14px; }
@@ -67,14 +77,13 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 </style>
 </head>
 <body><main>
-<nav class="gr-nav"><a href="../../index.html">← All games</a></nav>
-<header><div class="kicker">Bringing it together</div><h1>Final Round</h1></header>
-<p class="intro">Every game you finish unlocks one keyword. Put each keyword where it belongs to complete the idea that connects all four games.</p>
+<div class="gr-bar"><a class="gr-back" href="../../index.html">← All games</a></div>
+<header><h1 class="gr-title">Final Round</h1><p class="gr-sub">Use the keyword from each game to finish the big idea.</p></header>
 
 <section aria-labelledby="bank-title">
   <h2 id="bank-title">Your keywords</h2>
   <div class="bank" id="bank"></div>
-  <button class="skip" id="skip" type="button" hidden>Show all keywords without finishing the games</button>
+  <button class="skip" id="skip" type="button" hidden>Show all keywords</button>
 </section>
 
 <section aria-labelledby="sentence-title">
@@ -98,7 +107,6 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 </section>
 
 <div id="closing" hidden>
-  <div class="kicker">Complete</div>
   <h2>Four games, one idea</h2>
   <ul>
     <li><strong>AWARENESS · <a href="../still-here/index.html">Still Here</a></strong>Naming the patterns, like urgency and perfectionism, that quietly shape how groups work and who gets heard.</li>
@@ -106,10 +114,10 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     <li><strong>CONFLICT · <a href="../cooldown-groups/index.html">Cooldown Groups</a></strong>Treating disagreement as normal and working through it instead of suppressing it.</li>
     <li><strong>ADVOCACY · <a href="../escalate/index.html">Escalate</a></strong>Knowing how to push for change, starting with a direct ask and escalating together only when needed.</li>
   </ul>
-  <p class="reflect">Reflect: Think of a group you are in right now. Which of these four is strongest, and which one needs the most work?</p>
+  <p class="reflect">Think of a group you are in right now. Which of these four is strongest, and which one needs the most work?</p>
 </div>
 
-<p class="gr-source">Draws on Tema Okun (2021), Amy C. Edmondson (1999), Amy J. Ko (2022) and INFO 280 class material.</p>
+<p class="gr-source">Sources: Tema Okun (2021), Amy C. Edmondson (1999), Amy J. Ko (2022) and INFO 280 class material.</p>
 </main>
 <script>
 const keywords = Object.entries(GameRoom.KEYWORDS);
@@ -142,7 +150,7 @@ function renderBank() {
       chip.append(title, sub);
     } else {
       chip.classList.add('locked');
-      title.textContent = '🔒 Locked';
+      title.textContent = 'Locked';
       const link = document.createElement('a');
       link.href = '../' + id + '/index.html';
       link.textContent = 'Finish ' + game;

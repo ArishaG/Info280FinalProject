@@ -1,28 +1,61 @@
-/* Shared pieces used by every game: the "All games" link, the source line and the keyword toast. */
-.gr-nav { margin: 0 0 14px; }
-.gr-nav a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 13px;
-  border: 1.5px solid currentColor;
-  border-radius: 999px;
-  color: inherit;
-  font: 650 .88rem/1 system-ui, sans-serif;
-  text-decoration: none;
-  opacity: .85;
+/* Shared look for every game: white page, Libre Franklin, near-black text.
+   Also holds the top bar, the source line, the keyword toast and the How to play sheet. */
+:root {
+  --gr-font: "Libre Franklin", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --gr-ink: #121212;
+  --gr-muted: #5f5f5f;
+  --gr-rule: #dcdcdc;
+  --gr-soft: #f3f3f3;
 }
-.gr-nav a:hover { opacity: 1; }
-.gr-nav a:focus-visible { outline: 3px solid #7154a0; outline-offset: 3px; }
 
+/* Top bar: back link on the left, ? on the right */
+.gr-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 14px;
+}
+.gr-back {
+  color: var(--gr-ink);
+  font: 600 .95rem/1 var(--gr-font);
+  text-decoration: none;
+  padding: 10px 0;
+}
+.gr-back:hover { text-decoration: underline; text-underline-offset: 4px; }
+.gr-help {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border: 2px solid var(--gr-ink);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--gr-ink);
+  font: 800 1.05rem/1 var(--gr-font);
+  cursor: pointer;
+}
+.gr-help:hover { background: var(--gr-soft); }
+.gr-back:focus-visible, .gr-help:focus-visible, .gr-x:focus-visible {
+  outline: 3px solid #4a7ff0;
+  outline-offset: 3px;
+}
+
+/* Title block, the same in every game */
+.gr-title { margin: 0; font: 800 clamp(1.9rem, 6vw, 2.5rem)/1.05 var(--gr-font); letter-spacing: -.02em; color: var(--gr-ink); }
+.gr-sub { margin: 6px 0 0; color: var(--gr-muted); font: 400 1rem/1.45 var(--gr-font); }
+
+/* Source line, the same in every game */
 .gr-source {
-  margin: 22px 0 0;
-  font: .85rem/1.5 system-ui, sans-serif;
+  margin: 28px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--gr-rule);
+  color: var(--gr-muted);
+  font: .85rem/1.5 var(--gr-font);
   text-align: center;
-  opacity: .78;
 }
 .gr-source a { color: inherit; text-underline-offset: 3px; }
 
+/* Keyword toast */
 .gr-toast {
   position: fixed;
   left: 50%;
@@ -34,22 +67,22 @@
   width: min(calc(100% - 24px), 460px);
   padding: 12px 12px 12px 16px;
   transform: translateX(-50%);
-  border-radius: 14px;
-  background: #20212a;
+  border-radius: 12px;
+  background: var(--gr-ink);
   color: #fff;
-  font: .95rem/1.35 system-ui, sans-serif;
-  box-shadow: 0 10px 28px rgb(0 0 0 / .28);
+  font: .95rem/1.35 var(--gr-font);
+  box-shadow: 0 10px 28px rgb(0 0 0 / .25);
   animation: gr-rise .35s ease-out;
 }
-.gr-toast strong { letter-spacing: .06em; color: #f1c761; }
+.gr-toast strong { letter-spacing: .04em; color: #f5d36b; }
 .gr-toast a {
   margin-left: auto;
   flex: none;
   padding: 8px 12px;
   border-radius: 999px;
-  background: #f1c761;
-  color: #20212a;
-  font-weight: 750;
+  background: #fff;
+  color: var(--gr-ink);
+  font-weight: 700;
   text-decoration: none;
 }
 .gr-toast button {
@@ -64,4 +97,141 @@
   cursor: pointer;
 }
 @keyframes gr-rise { from { transform: translate(-50%, 16px); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .gr-toast { animation: none; } }
+
+/* How to play sheet */
+.gr-howto {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(0 0 0 / .45);
+  animation: gr-fade .2s ease-out;
+}
+.gr-howto[hidden] { display: none; }
+.gr-card {
+  position: relative;
+  width: min(100%, 460px);
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: 26px 24px 22px;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--gr-ink);
+  font-family: var(--gr-font);
+  box-shadow: 0 18px 50px rgb(0 0 0 / .3);
+  animation: gr-up .3s cubic-bezier(.2, .8, .3, 1);
+}
+.gr-card h2 { margin: 0; font: 800 1.85rem/1.1 var(--gr-font); letter-spacing: -.02em; }
+.gr-card .gr-lede { margin: 6px 0 16px; font-size: 1.05rem; line-height: 1.4; }
+.gr-card ol { display: block; list-style: decimal; margin: 16px 0 20px; padding: 0 0 0 1.2em; }
+.gr-card li { display: list-item; margin: 0 0 8px; padding: 0 0 0 4px; border: 0; line-height: 1.45; }
+.gr-x {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--gr-ink);
+  font: 400 1.6rem/1 var(--gr-font);
+  cursor: pointer;
+}
+.gr-x:hover { background: var(--gr-soft); }
+.gr-play {
+  display: block;
+  width: 100%;
+  height: 48px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--gr-ink);
+  color: #fff;
+  font: 700 1rem var(--gr-font);
+  cursor: pointer;
+}
+.gr-play:focus-visible { outline: 2px solid #4a7ff0; outline-offset: 2px; }
+@keyframes gr-fade { from { opacity: 0; } }
+@keyframes gr-up { from { transform: translateY(24px); opacity: 0; } }
+
+/* Demo stage inside the sheet. Every demo loops on the same 6 second clock.
+   Staggered per-tile steps are generated in site.js, since keyframe percentages can't use variables. */
+.gr-demo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 150px;
+  padding: 18px 12px;
+  border-radius: 12px;
+  background: var(--gr-soft);
+  overflow: hidden;
+  --t: 6s;
+}
+.gr-demo * { animation-duration: var(--t); animation-iteration-count: infinite; animation-timing-function: ease-in-out; }
+
+/* Demo: drag a path through touching letters (Still Here) */
+.d-path { position: relative; display: grid; grid-template-columns: repeat(3, 44px); gap: 8px; }
+.d-path span { position: relative; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; font: 800 1.2rem var(--gr-font); }
+.d-path svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.d-path polyline { fill: none; stroke: #b9a7e6; stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 200; animation-name: d-draw; }
+.d-path .finger { position: absolute; z-index: 2; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: rgb(18 18 18 / .35); animation-name: d-finger; }
+.d-word { margin-top: 10px; font: 800 1rem var(--gr-font); letter-spacing: .12em; animation-name: d-word; }
+@keyframes d-draw { 0%, 8% { stroke-dashoffset: 200; } 55%, 85% { stroke-dashoffset: 0; } 95%, 100% { stroke-dashoffset: 200; } }
+@keyframes d-finger {
+  0%, 8% { left: 22px; top: 22px; opacity: 1; }
+  23% { left: 74px; top: 22px; }
+  38% { left: 126px; top: 22px; }
+  55% { left: 74px; top: 74px; opacity: 1; }
+  62%, 100% { left: 74px; top: 74px; opacity: 0; }
+}
+@keyframes d-word { 0%, 55% { opacity: 0; } 62%, 88% { opacity: 1; } 95%, 100% { opacity: 0; } }
+
+/* Demo: pick four, they hop, then become a colored group (Cooldown Groups) */
+.d-groups { display: grid; grid-template-columns: repeat(4, 66px); gap: 6px; position: relative; }
+.d-groups span { display: grid; place-items: center; height: 46px; border-radius: 8px; background: #e7e4dc; font: 700 .78rem var(--gr-font); }
+.d-groups b { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 8px; background: #b7e4c0; font: 800 .85rem var(--gr-font); opacity: 0; animation-name: d-group; }
+@keyframes d-group { 0%, 72% { opacity: 0; transform: scale(.96); } 76%, 94% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+
+/* Demo: type an answer into the grid (Safe Space Mini) */
+.d-xw { display: grid; grid-template-columns: repeat(5, 40px); border: 2px solid var(--gr-ink); background: var(--gr-ink); gap: 2px; }
+.d-xw span { display: grid; place-items: center; height: 40px; background: #cfe5ff; font: 800 1.2rem var(--gr-font); color: transparent; }
+.d-xw span:first-child { background: #ffd04d; }
+.d-clue { margin-top: 10px; padding: 6px 12px; border-radius: 8px; background: #cfe5ff; font: 600 .9rem var(--gr-font); }
+
+/* Demo: move a card into place, then all turn green (Escalate) */
+.d-order { display: grid; gap: 6px; width: 230px; }
+.d-order span { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; border: 1px solid var(--gr-rule); border-radius: 10px; background: #fff; font: 600 .85rem var(--gr-font); }
+.d-order span i { font-style: normal; font-weight: 800; color: var(--gr-muted); }
+.d-order .c1 { animation-name: d-down; }
+.d-order .c3 { animation-name: d-upup; }
+.d-order .c2 { animation-name: d-ok; }
+@keyframes d-down { 0%, 20% { transform: none; background: #fff; } 40%, 62% { transform: translateY(88px); background: #fff; } 66%, 92% { transform: translateY(88px); background: #bfe5b8; } 100% { transform: none; background: #fff; } }
+@keyframes d-upup { 0%, 20% { transform: none; background: #fff; } 40%, 62% { transform: translateY(-88px); background: #fff; } 66%, 92% { transform: translateY(-88px); background: #bfe5b8; } 100% { transform: none; background: #fff; } }
+@keyframes d-ok { 0%, 62% { background: #fff; } 66%, 92% { background: #bfe5b8; } 100% { background: #fff; } }
+
+/* Demo: drop a keyword into a blank (Final Round) */
+.d-fill { display: grid; justify-items: center; gap: 18px; font: 600 1rem var(--gr-font); }
+.d-fill p { margin: 0; }
+.d-fill em { display: inline-block; min-width: 86px; border-bottom: 2.5px solid var(--gr-ink); font-style: normal; font-weight: 800; letter-spacing: .06em; text-align: center; color: transparent; animation-name: d-landed; }
+.d-fill b { padding: 7px 12px; border-radius: 10px; background: var(--gr-ink); color: #fff; font-weight: 800; letter-spacing: .06em; animation-name: d-fly; }
+@keyframes d-fly { 0%, 15% { transform: none; opacity: 1; } 45% { transform: translate(var(--dx, 18px), -46px) scale(.9); opacity: 1; } 47%, 92% { transform: translate(var(--dx, 18px), -46px) scale(.9); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes d-landed { 0%, 45% { color: transparent; background: none; } 48%, 92% { color: var(--gr-ink); background: #bfe5b8; } 100% { color: transparent; background: none; } }
+
+/* Short phones: tighten the sheet so Play stays on screen */
+@media (max-height: 760px) {
+  .gr-card { padding: 20px 20px 18px; }
+  .gr-card h2 { font-size: 1.6rem; }
+  .gr-card .gr-lede { margin-bottom: 12px; font-size: 1rem; }
+  .gr-demo { min-height: 0; padding: 12px; }
+  .d-path { grid-template-columns: repeat(3, 38px); gap: 6px; }
+  .d-path span { width: 38px; height: 38px; }
+  .gr-card ol { margin: 12px 0 14px; }
+  .gr-card li { margin-bottom: 5px; font-size: .95rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gr-toast, .gr-howto, .gr-card { animation: none; }
+  .gr-demo * { animation-play-state: paused; animation-delay: -4.6s !important; }
+}

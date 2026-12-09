@@ -4,17 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="A word-path puzzle inspired by Tema Okun’s essay White Supremacy Culture: Still Here.">
-<title>Still Here · Word Paths</title>
+<title>Still Here · INFO 280</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/site.css">
+<script>
+window.GR_HOWTO = {
+  id: 'still-here',
+  demo: 'path',
+  lede: 'Find the theme words hidden in the letters.',
+  steps: [
+    'Drag across touching letters to spell a word. Any direction works, including diagonals.',
+    'Find all six theme words. The gold one stretches across the whole board.',
+    'Stuck? Tap Hint to outline the letters of a word.'
+  ]
+};
+</script>
 <script defer src="../shared/site.js"></script>
 <style>
 :root {
   color-scheme: light;
-  --paper: #faf8f4;
+  --paper: #fff;
   --white: #fff;
-  --ink: #20212a;
-  --muted: #565661;
-  --rule: #dfdce4;
+  --ink: #121212;
+  --muted: #5f5f5f;
+  --rule: #dcdcdc;
   --accent: #4d3675;
   --theme: #eee8fa;
   --selected: #bba9e5;
@@ -22,13 +35,12 @@
   --span: #f1c761;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.5 system-ui, sans-serif; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.5 "Libre Franklin", system-ui, sans-serif; }
 main { max-width: 880px; margin: auto; padding: 22px 24px 30px; }
-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 13px; border-bottom: 1px solid var(--rule); }
+header { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; padding-bottom: 13px; border-bottom: 1px solid var(--rule); }
 h1, h2, h3, p { margin: 0; }
-h1 { font: 700 clamp(2.2rem, 6vw, 3.4rem)/1 Georgia, serif; letter-spacing: -.055em; }
-h2 { font: 700 clamp(1.55rem, 4vw, 2.05rem)/1.15 Georgia, serif; margin-top: 3px; }
-.kicker { font-size: .75rem; letter-spacing: .105em; text-transform: uppercase; font-weight: 800; color: var(--accent); }
+h2 { font: 800 clamp(1.3rem, 4vw, 1.6rem)/1.15 "Libre Franklin", sans-serif; margin-top: 2px; }
+.label { font-size: .85rem; font-weight: 600; color: var(--muted); }
 .layout { display: grid; grid-template-columns: minmax(0, 448px) minmax(235px, 1fr); gap: 14px 27px; margin-top: 16px; align-items: start; }
 .side { display: contents; }
 .clue { grid-column: 1; grid-row: 1; padding: 11px 16px; border-radius: 10px; background: var(--theme); text-align: center; }
@@ -39,7 +51,7 @@ h2 { font: 700 clamp(1.55rem, 4vw, 2.05rem)/1.15 Georgia, serif; margin-top: 3px
 .board { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); grid-template-rows: repeat(8, 1fr); aspect-ratio: 7 / 8; touch-action: none; user-select: none; background: var(--white); border-radius: 14px; isolation: isolate; box-shadow: inset 0 0 0 1px var(--rule); }
 .tracks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .tracks polyline { fill: none; stroke-width: 17; stroke-linecap: round; stroke-linejoin: round; }
-.tile { position: relative; z-index: 1; border: 0; background: transparent; color: var(--ink); display: grid; place-items: center; padding: 0; font: 760 clamp(1.12rem, 5vw, 1.52rem)/1 system-ui, sans-serif; touch-action: none; }
+.tile { position: relative; z-index: 1; border: 0; background: transparent; color: var(--ink); display: grid; place-items: center; padding: 0; font: 800 clamp(1.12rem, 5vw, 1.52rem)/1 "Libre Franklin", system-ui, sans-serif; touch-action: none; }
 .tile::before { content: ""; width: 75%; aspect-ratio: 1; position: absolute; border-radius: 11px; z-index: -1; }
 .tile.found::before { background: var(--found); }
 .tile.span::before { background: var(--span); }
@@ -51,17 +63,15 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); 
 .guess { display: block; min-height: 1.65em; margin: 0 0 8px; text-align: center; font-weight: 800; letter-spacing: .055em; overflow-wrap: anywhere; }
 .status { min-height: 1.6em; margin: 9px 0 7px; text-align: center; font-size: .92rem; }
 .controls { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.controls button, .reset { font: 750 .9rem system-ui, sans-serif; background: var(--white); color: var(--ink); border: 1px solid #b8adcb; border-radius: 999px; padding: 9px 14px; }
-.controls button:not(:disabled) { background: var(--accent); color: white; }
+.controls button, .reset { font: 700 .9rem "Libre Franklin", system-ui, sans-serif; background: var(--white); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 999px; padding: 9px 16px; }
+.controls button:not(:disabled) { background: var(--ink); color: #fff; border-color: var(--ink); }
 button:disabled { cursor: default; color: var(--muted); }
-#progress, summary { font-weight: 750; }
-details p, #complete p { margin-top: 8px; }
+#progress { font-weight: 700; }
+#complete p { margin-top: 8px; }
 ul { list-style: none; margin: 8px 0 0; padding: 0; }
 li { padding: 9px 0; border-top: 1px solid var(--rule); }
 li strong { display: block; color: #225b6b; }
 li strong.span { color: #684b0e; }
-footer { margin-top: 20px; color: var(--muted); font-size: .8rem; }
-footer a { color: var(--accent); }
 #complete { margin-top: 14px; border: 1px solid var(--rule); background: var(--theme); padding: 12px; border-radius: 8px; }
 @media (max-width: 650px) {
   main { max-width: 470px; padding: 14px 12px 24px; }
@@ -71,25 +81,24 @@ footer a { color: var(--accent); }
 </style>
 </head>
 <body><main>
-<nav class="gr-nav"><a href="../../index.html">← All games</a></nav>
-<header><div><div class="kicker">Word paths</div><h1>Still Here</h1></div><button class="reset" id="reset">Restart</button></header>
+<div class="gr-bar"><a class="gr-back" href="../../index.html">← All games</a></div>
+<header><div><h1 class="gr-title">Still Here</h1><p class="gr-sub">Find six hidden theme words.</p></div><button class="reset" id="reset">Restart</button></header>
 <div class="layout">
 <section class="game" aria-label="Puzzle">
-<output id="guess" class="guess" aria-label="Current word">Drag to connect letters</output>
+<output id="guess" class="guess" aria-label="Current word"></output>
 <div class="board" id="board" role="group" aria-label="Seven-column, eight-row letter board">
 <svg class="tracks" id="tracks" viewBox="0 0 700 800" aria-hidden="true"></svg>
 </div>
-<p class="status" role="status" id="status">Release to check your word.</p>
-<div class="controls"><button id="hint">Use a hint</button><span id="progress">0 / 6 found</span></div>
+<p class="status" role="status" id="status"></p>
+<div class="controls"><button id="hint">Hint</button><span id="progress">0 / 6 found</span></div>
 </section>
 <aside class="side">
-<section class="panel clue"><div class="kicker">Theme clue</div><h2>Patterns of power</h2></section>
+<section class="panel clue"><div class="label">Theme</div><h2>Patterns of power</h2></section>
 <div class="below">
-<section class="panel"><details><summary>How to play</summary><p>Drag through touching letters in any direction, including diagonally. Release to check the word. The gold spangram connects opposite edges and names the more specific theme.</p><p>You start with one free hint. After that, every three bonus words (other real words of four or more letters) earn another. A hint outlines the tiles of an unsolved answer.</p><p>With a keyboard, use the arrow keys to move, Space to select, Enter to check, Backspace to undo a letter, and Escape to clear.</p></details></section>
-<section class="panel"><h3>Words found</h3><p id="empty" class="muted">Each answer reveals a connection to the essay.</p><ul id="found"></ul><div id="complete" hidden><strong>Puzzle complete</strong><p>Reflection: Where have you seen one of these patterns in a group, and what could help the group respond differently?</p><p>Tema Okun, <cite>White Supremacy Culture: Still Here</cite> (2021).</p></div></section>
+<section class="panel" style="padding-top:0"><h3>Words found</h3><p id="empty" class="muted">None yet.</p><ul id="found"></ul><div id="complete" hidden><strong>Puzzle complete</strong><p>Where have you seen one of these patterns in a group, and what could help the group respond differently?</p></div></section>
 </div>
 </aside></div>
-<p class="gr-source">Based on Tema Okun, <cite>White Supremacy Culture: Still Here</cite> (2021). Bonus word list: <a href="https://github.com/dolph/dictionary/blob/master/enable1.txt">ENABLE</a>.</p>
+<p class="gr-source">Source: Tema Okun, <cite>White Supremacy Culture: Still Here</cite> (2021). Bonus words from the <a href="https://github.com/dolph/dictionary/blob/master/enable1.txt">ENABLE</a> list.</p>
 </main>
 <script>
 const letters = "FACYCULAEMERUTWREPFREHTSUERPIHTGRCEARENUITROFCCMOMMOYSIN";
@@ -106,7 +115,6 @@ const used = new Set();
 const bonuses = new Set();
 let selection = [];
 const hintedAnswers = new Set();
-let credits = 3; // the first hint is free
 let gesture = null;
 
 const column = i => i % 7;
@@ -160,16 +168,11 @@ function render() {
       (solved ? ', solved' : hinted ? ', hinted' : ''));
   });
   guess.textContent = selection.map(i => letters[i]).join('') ||
-    (found.size === answers.length ? 'Puzzle complete' : 'Drag to connect letters');
+    (found.size === answers.length ? 'Puzzle complete' : '');
   document.getElementById('progress').textContent = found.size + ' / ' + answers.length + ' found';
   document.getElementById('empty').hidden = found.size > 0;
   document.getElementById('complete').hidden = found.size !== answers.length;
-  hintButton.disabled = credits < 3 || !nextHint();
-  const earned = Math.floor(credits / 3);
-  const needed = 3 - credits % 3;
-  hintButton.textContent = !nextHint() ? 'No hints needed'
-    : earned ? 'Use a hint' + (earned > 1 ? ' · ' + earned + ' ready' : '')
-    : 'Hint in ' + needed + ' more word' + (needed === 1 ? '' : 's');
+  hintButton.disabled = !nextHint();
 }
 
 function nextHint() {
@@ -206,20 +209,19 @@ function checkWord() {
     foundList.append(item);
     if (found.size === answers.length) window.GameRoom?.complete('still-here');
     status.textContent = found.size === answers.length ? 'You found all six answers!' : (answer.label || word) + ' found!';
-  } else if (answer) status.textContent = 'You spelled a theme word. Try connecting a different set of tiles.';
+  } else if (answer) status.textContent = 'Right word, wrong tiles. Try another path.';
   else if (bonuses.has(word)) status.textContent = 'You already found that bonus word.';
   else if (bonusWords.has(word)) {
     bonuses.add(word);
-    credits++;
-    status.textContent = word + ' counts as a bonus word.';
-  } else status.textContent = word + ' is outside this puzzle’s word list.';
+    status.textContent = word + ' is a bonus word.';
+  } else status.textContent = 'Not in word list.';
   selection = [];
   render();
 }
 
 function clear() {
   selection = [];
-  status.textContent = 'Selection cleared.';
+  status.textContent = '';
   render();
 }
 
@@ -289,10 +291,9 @@ board.addEventListener('keydown', event => {
 });
 hintButton.addEventListener('click', () => {
   if (hintButton.disabled) return;
-  credits -= 3;
   hintedAnswers.add(nextHint());
   selection = [];
-  status.textContent = 'A hint outlined the squares of an unsolved answer.';
+  status.textContent = 'The dashed tiles spell a theme word.';
   render();
 });
 document.getElementById('reset').addEventListener('click', () => {
@@ -301,9 +302,8 @@ document.getElementById('reset').addEventListener('click', () => {
   bonuses.clear();
   selection = [];
   hintedAnswers.clear();
-  credits = 3;
   foundList.replaceChildren();
-  status.textContent = 'Puzzle restarted.';
+  status.textContent = '';
   render();
 });
 render();

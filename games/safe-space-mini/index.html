@@ -3,35 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Safe Space Mini</title>
+<title>Safe Space Mini · INFO 280</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="../shared/site.css">
+<script>
+window.GR_HOWTO = {
+  id: 'safe-space-mini',
+  demo: 'crossword',
+  lede: 'Fill the grid using the clues.',
+  steps: [
+    'Tap a square and type. Tap it again, or press space, to switch between across and down.',
+    'The blue bar shows the clue for the highlighted word.',
+    'Use Check or Reveal if you get stuck.'
+  ]
+};
+</script>
 <script defer src="../shared/site.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=Karla:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday game, warm and calm, a classroom puzzle you can finish in a few minutes
-   IDEA a printed newspaper puzzle page: ruled board, numbered squares, clue columns
-   PICTURE the playable grid itself, large, with the active word lit
-   COLOUR paper white, ink black, sunflower for the active square, sky for the active word, leaf green for solved
-   TYPE Libre Franklin 800 for titles and letters + Karla for clues
-   LAYOUT laptop: board left, clues right; phone: title, board, clue bar, clues */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141416);--ink:light-dark(#121212,#f1f1ef);--muted:light-dark(#5b5b5b,#a9a9a4);--rule:light-dark(#121212,#d9d9d4);--soft:light-dark(#f4f2ec,#1f1f22);--block:light-dark(#1d1d1f,#000000);--cell:light-dark(#ffffff,#f6f5f0);--cellink:#121212;--sun:#ffc83d;--sky:#bfe0ff;--bad:#e0412f;--good:#2f9e5b;--reveal:#1e6fd9}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#ffffff;--ink:#121212;--muted:#5b5b5b;--rule:#121212;--soft:#f4f2ec;--block:#1d1d1f;--cell:#ffffff;--cellink:#121212;--sun:#ffc83d;--sky:#bfe0ff;--bad:#e0412f;--good:#2f9e5b;--reveal:#1e6fd9}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Karla,system-ui,sans-serif;overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
 h1,h2,.btn,.num,.letter,.clue-bar{font-family:"Libre Franklin",system-ui,sans-serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<nav class="gr-nav" style="max-width:1240px;margin:0 auto;padding:18px max(5vw,16px) 0"><a href="../../index.html">← All games</a></nav>
+<div class="gr-bar" style="max-width:1240px;margin:0 auto 6px;padding:18px max(5vw,16px) 0"><a class="gr-back" href="../../index.html">← All games</a></div>
 
 <style>
-.top{padding:22px max(5vw,16px) 14px;border-bottom:2px solid var(--rule);display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;max-width:1240px;margin:0 auto}
-.top h1{margin:0;font-size:clamp(32px,5vw,46px);line-height:1.05;letter-spacing:-.02em;font-weight:800}
-.top p{margin:4px 0 0;color:var(--muted);font-size:16px}
+.top{padding:0 max(5vw,16px) 14px;border-bottom:1px solid #dcdcdc;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;max-width:1240px;margin:0 auto}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .timer{font:600 20px "Libre Franklin",sans-serif;font-variant-numeric:tabular-nums;min-width:4.2em;text-align:right;margin-right:6px}
 .btn{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);font-size:15px;font-weight:600;cursor:pointer}
@@ -41,13 +43,13 @@ h1,h2,.btn,.num,.letter,.clue-bar{font-family:"Libre Franklin",system-ui,sans-se
 .menu{position:relative}
 .menu-list{position:absolute;right:0;top:50px;z-index:5;background:var(--bg);border:2px solid var(--ink);border-radius:12px;padding:6px;display:none;min-width:190px}
 .menu-list.open{display:block}
-.menu-list button{display:block;width:100%;text-align:left;min-height:40px;padding:0 12px;border:0;background:none;color:var(--ink);font:15px Karla,sans-serif;border-radius:8px;cursor:pointer}
+.menu-list button{display:block;width:100%;text-align:left;min-height:40px;padding:0 12px;border:0;background:none;color:var(--ink);font:15px "Libre Franklin",sans-serif;border-radius:8px;cursor:pointer}
 .menu-list button:hover{background:var(--soft)}
 </style>
 <header class="top">
   <div>
-    <h1>Safe Space Mini</h1>
-    <p>Eight answers, one theme: what makes a team safe to speak up in.</p>
+    <h1 class="gr-title">Safe Space Mini</h1>
+    <p class="gr-sub">Eight answers about what makes a team safe to speak up in.</p>
   </div>
   <div class="tools">
     <span class="timer" id="timer" aria-live="off">0:00</span>
@@ -107,8 +109,6 @@ h1,h2,.btn,.num,.letter,.clue-bar{font-family:"Libre Franklin",system-ui,sans-se
 .clues li.cross{border-left-color:var(--sky)}
 .clues li.solved{color:var(--muted)}
 .clues li.solved span{text-decoration:line-through}
-.about{margin-top:26px;padding:16px 18px;background:var(--soft);border-radius:12px;font-size:15px}
-.about b{font-family:"Libre Franklin",sans-serif}
 @media(max-width:860px){.play{grid-template-columns:minmax(0,1fr)}.board,.paused{width:100%}}
 @media(max-width:480px){.clues{grid-template-columns:minmax(0,1fr)}.tools{width:100%;flex-wrap:nowrap;gap:6px}.timer{margin-right:auto;text-align:left;min-width:0}.tools .btn{padding:0 12px}.clue-bar{font-size:16px;padding:10px 12px}}
 </style>
@@ -120,17 +120,15 @@ h1,h2,.btn,.num,.letter,.clue-bar{font-family:"Libre Franklin",system-ui,sans-se
     <div class="board" id="board" role="grid" aria-label="10 by 9 crossword"></div>
     <div class="paused" id="paused"><div><h2>Paused</h2><button class="btn solid" type="button" id="resumeBtn">Resume</button></div></div>
     <input id="kb" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Type letters">
-    <p class="hint">Click a square to start. Click it again, or press space, to switch between across and down. Tab jumps to the next clue.</p>
   </section>
   <section aria-label="Clues">
     <div class="clues">
       <div><h2>Across</h2><ol id="acrossList"></ol></div>
       <div><h2>Down</h2><ol id="downList"></ol></div>
     </div>
-    <div class="about"><b>What is psychological safety?</b> Harvard professor Amy Edmondson defines it as a shared belief that a team is safe for interpersonal risk-taking: people can ask questions, admit mistakes and offer ideas without fear of being embarrassed or punished. Every answer in this puzzle is a piece of it. Finish the grid to unlock the definitions.</div>
   </section>
 </main>
-<p class="gr-source" style="margin:0 auto;padding:0 16px 32px;max-width:720px">Based on Amy C. Edmondson, <cite>Psychological Safety and Learning Behavior in Work Teams</cite> (1999), and INFO 280 class material.</p>
+<p class="gr-source" style="width:calc(min(100%,1240px) - 2*max(5vw,16px));margin:0 auto 32px">Source: Amy C. Edmondson, <cite>Psychological Safety and Learning Behavior in Work Teams</cite> (1999), and INFO 280 class material.</p>
 
 <style>
 .modal{position:fixed;inset:0;background:#0009;display:none;place-items:center;padding:16px;z-index:10}
